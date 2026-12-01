@@ -11,7 +11,14 @@ import styles from './PersonProfile.module.css'
  * Read-only: friends can look, not tick it off. The numbers are words too
  * ("5 days streak", "Best 9 days"), so nothing is shown by colour alone.
  */
-export default function SharedHabitRow({ entry }: { entry: SharedHabit }) {
+export interface SharedHabitRowProps {
+  entry: SharedHabit
+  /** Heading level of the habit's name: 3 on a profile, 4 under a member's name. */
+  level?: 3 | 4
+}
+
+export default function SharedHabitRow({ entry, level = 3 }: SharedHabitRowProps) {
+  const Heading = level === 4 ? 'h4' : 'h3'
   const { habit, current_streak, longest_streak, streak_unit, done_today, week_progress } = entry
   return (
     <li className={styles.habit}>
@@ -23,7 +30,7 @@ export default function SharedHabitRow({ entry }: { entry: SharedHabit }) {
         {habit.icon}
       </span>
       <div className={styles.details}>
-        <h3 className={styles.habitName}>{habit.name}</h3>
+        <Heading className={styles.habitName}>{habit.name}</Heading>
         <span className={styles.meta}>
           {[habit.target, scheduleLabel(habit)].filter(Boolean).join(' · ')}
         </span>

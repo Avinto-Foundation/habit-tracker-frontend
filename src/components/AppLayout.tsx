@@ -45,6 +45,9 @@ export default function AppLayout() {
               <NavLink to="/friends" className={styles.navLink}>
                 Friends
               </NavLink>
+              <NavLink to="/squads" className={styles.navLink}>
+                Squads
+              </NavLink>
             </nav>
           )}
 
