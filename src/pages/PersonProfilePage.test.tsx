@@ -142,7 +142,7 @@ describe('PersonProfilePage', () => {
     expect(actions().getByText('Requested')).toBeInTheDocument()
     expect(actions().getByRole('button', { name: 'Cancel request' })).toBeInTheDocument()
     // The pressed button is gone, so focus goes to the buttons' group.
-    expect(screen.getByRole('group', { name: 'Friendship' })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Friendship' })).toHaveFocus())
   })
 
   it('"Cancel request" takes the request back', async () => {

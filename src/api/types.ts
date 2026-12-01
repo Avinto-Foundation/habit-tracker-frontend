@@ -248,3 +248,61 @@ export interface Profile extends UserCard {
   /** Habits they share with friends; null when you aren't friends. */
   habits: SharedHabit[] | null
 }
+
+/** Your role in a squad. */
+export type SquadRole = 'owner' | 'member'
+
+/** A squad in my list (GET /squads/). */
+export interface SquadSummary {
+  id: number
+  name: string
+  /** One emoji, default "👥". */
+  icon: string
+  /** Empty string if none. */
+  description: string
+  owner: UserCard
+  member_count: number
+  my_role: SquadRole
+  created_at: string
+}
+
+/** One member on the squad page, with the habits they share. */
+export interface SquadMember {
+  user: UserCard
+  role: SquadRole
+  joined_at: string
+  habits: SharedHabit[]
+}
+
+/** An invite waiting for an answer, as squad members see it. */
+export interface PendingSquadInvite {
+  id: number
+  /** Who was invited. */
+  user: UserCard
+  invited_by: UserCard
+  created_at: string
+}
+
+/** The squad page (GET /squads/<id>/). */
+export interface SquadDetail extends SquadSummary {
+  /** At most this many members + pending invites (10). */
+  max_members: number
+  /** Oldest first. */
+  members: SquadMember[]
+  invites: PendingSquadInvite[]
+}
+
+/** Body for creating or editing a squad. */
+export interface SquadInput {
+  name: string
+  icon: string
+  description: string
+}
+
+/** A squad invite sent to me (GET /squads/invites/). */
+export interface MySquadInvite {
+  id: number
+  squad: Pick<SquadSummary, 'id' | 'name' | 'icon' | 'description' | 'member_count'>
+  invited_by: UserCard
+  created_at: string
+}

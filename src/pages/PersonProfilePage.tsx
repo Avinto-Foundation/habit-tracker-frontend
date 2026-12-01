@@ -123,10 +123,13 @@ export default function PersonProfilePage() {
       // Keep what's shown; a reload will catch up.
     }
     setBusy(false)
-    // The button that was pressed may be gone now: don't leave focus nowhere.
-    if (!document.activeElement || document.activeElement === document.body) {
-      document.getElementById('profile-actions')?.focus()
-    }
+    // The button that was pressed may be gone now: once the page has updated,
+    // don't leave focus nowhere.
+    setTimeout(() => {
+      if (!document.activeElement || document.activeElement === document.body) {
+        document.getElementById('profile-actions')?.focus()
+      }
+    })
   }
 
   const add = () =>

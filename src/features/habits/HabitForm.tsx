@@ -35,7 +35,7 @@ const VISIBILITIES = [
   {
     value: 'friends',
     label: 'Friends',
-    hint: 'Your friends see it and your streak on your profile',
+    hint: 'Friends and squad mates see it and your streak',
   },
   { value: 'private', label: 'Only me', hint: 'Hidden from everyone else' },
 ] as const

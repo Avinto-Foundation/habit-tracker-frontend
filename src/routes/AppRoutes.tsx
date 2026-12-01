@@ -2,17 +2,21 @@ import { Route, Routes } from 'react-router'
 import AppLayout from '../components/AppLayout'
 import ComponentsPreviewPage from '../pages/ComponentsPreviewPage'
 import EditHabitPage from '../pages/EditHabitPage'
+import EditSquadPage from '../pages/EditSquadPage'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import FriendsPage from '../pages/FriendsPage'
 import HabitDetailPage from '../pages/HabitDetailPage'
 import HabitsPage from '../pages/HabitsPage'
 import LoginPage from '../pages/LoginPage'
 import NewHabitPage from '../pages/NewHabitPage'
+import NewSquadPage from '../pages/NewSquadPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import PersonProfilePage from '../pages/PersonProfilePage'
 import ProfilePage from '../pages/ProfilePage'
 import ResetPasswordPage from '../pages/ResetPasswordPage'
 import SignupPage from '../pages/SignupPage'
+import SquadPage from '../pages/SquadPage'
+import SquadsPage from '../pages/SquadsPage'
 import TodayPage from '../pages/TodayPage'
 import WelcomePage from '../pages/WelcomePage'
 import ProtectedRoute from './ProtectedRoute'
@@ -42,6 +46,10 @@ export default function AppRoutes() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/friends" element={<FriendsPage />} />
           <Route path="/people/:username" element={<PersonProfilePage />} />
+          <Route path="/squads" element={<SquadsPage />} />
+          <Route path="/squads/new" element={<NewSquadPage />} />
+          <Route path="/squads/:id" element={<SquadPage />} />
+          <Route path="/squads/:id/edit" element={<EditSquadPage />} />
           <Route path="/habits" element={<HabitsPage />} />
           <Route path="/habits/new" element={<NewHabitPage />} />
           <Route path="/habits/:id" element={<HabitDetailPage />} />
