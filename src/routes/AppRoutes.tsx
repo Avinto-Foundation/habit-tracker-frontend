@@ -3,6 +3,7 @@ import AppLayout from '../components/AppLayout'
 import ComponentsPreviewPage from '../pages/ComponentsPreviewPage'
 import EditHabitPage from '../pages/EditHabitPage'
 import EditSquadPage from '../pages/EditSquadPage'
+import FeedPage from '../pages/FeedPage'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import FriendsPage from '../pages/FriendsPage'
 import HabitDetailPage from '../pages/HabitDetailPage'
@@ -46,6 +47,7 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<TodayPage />} />
           <Route path="/welcome" element={<WelcomePage />} />
+          <Route path="/feed" element={<FeedPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/friends" element={<FriendsPage />} />
           <Route path="/people/:username" element={<PersonProfilePage />} />

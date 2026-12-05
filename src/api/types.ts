@@ -324,3 +324,36 @@ export interface Invite {
   friendship_status: FriendshipStatus | 'self' | null
   friendship_id: number | null
 }
+
+/** The habit in a feed item: what it is, nothing more. */
+export interface FeedHabit {
+  id: number
+  name: string
+  icon: string
+  color: string
+}
+
+/** One item in the activity feed (a check-in). Notes are never included. */
+export interface FeedItem {
+  id: number
+  type: 'checkin'
+  user: UserCard
+  habit: FeedHabit
+  /** The day that was checked in (YYYY-MM-DD, the person's calendar). */
+  date: string
+  /** The check-in was made the day after, for yesterday. */
+  for_yesterday: boolean
+  /** Their current streak right after this check-in. */
+  streak: number
+  streak_unit: 'days' | 'weeks'
+  /** Set when this check-in reached a milestone, e.g. 7 (days) or 4 (weeks). */
+  milestone: number | null
+  created_at: string
+}
+
+/** One page of the feed (GET /feed/). `next` is the link to the next page, or null. */
+export interface FeedPage {
+  next: string | null
+  previous: string | null
+  results: FeedItem[]
+}
