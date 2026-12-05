@@ -17,10 +17,14 @@ export interface AuthContextValue {
   login: (email: string, password: string, rememberMe?: boolean) => Promise<User>
   /** Create an account and log straight in. The browser's time zone is used if none is given. */
   register: (data: RegisterData) => Promise<User>
-  /** Log in (or sign up) with a Google ID token. `created` is true for a brand-new account. */
+  /**
+   * Log in (or sign up) with a Google ID token. `created` is true for a brand-new
+   * account; `inviteCode` (from a friend's invite link) only matters then.
+   */
   loginWithGoogle: (
     idToken: string,
     rememberMe?: boolean,
+    inviteCode?: string,
   ) => Promise<{ user: User; created: boolean }>
   /** Log out on the server and in the browser. Never throws. */
   logout: () => Promise<void>

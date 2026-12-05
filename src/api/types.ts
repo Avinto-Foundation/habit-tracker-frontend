@@ -24,6 +24,8 @@ export interface RegisterData {
   password: string
   password_confirm: string
   timezone?: string
+  /** Code from a friend's invite link: the new user then gets a friend request from them. */
+  invite_code?: string
 }
 
 /** Body for POST /auth/password-reset/confirm/. `uid` and `token` come from the email link. */
@@ -305,4 +307,20 @@ export interface MySquadInvite {
   squad: Pick<SquadSummary, 'id' | 'name' | 'icon' | 'description' | 'member_count'>
   invited_by: UserCard
   created_at: string
+}
+
+/** My personal invite link (GET /invite-link/). */
+export interface InviteLink {
+  code: string
+  /** The full link to share. */
+  url: string
+  created_at: string
+}
+
+/** What an invite link shows (GET /invites/<code>/). */
+export interface Invite {
+  inviter: UserCard
+  /** How I relate to the inviter; null when not logged in. */
+  friendship_status: FriendshipStatus | 'self' | null
+  friendship_id: number | null
 }

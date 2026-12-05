@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { parseApiError } from '../api/errors'
 import Alert from '../components/Alert'
+import Avatar from '../components/Avatar'
 import Button from '../components/Button'
 import Checkbox from '../components/Checkbox'
 import LoadingScreen from '../components/LoadingScreen'
@@ -12,7 +13,10 @@ import TextField from '../components/TextField'
 import AuthPageLayout from '../features/auth/AuthPageLayout'
 import GoogleSignIn from '../features/auth/GoogleSignIn'
 import { signupSchema, type SignupFormValues } from '../features/auth/signupSchema'
+import inviteStyles from '../features/invites/Invites.module.css'
+import { useInvite } from '../features/invites/useInvite'
 import { useAuth } from '../hooks/useAuth'
+import type { RedirectState } from '../routes/redirect'
 import { APP_NAME } from '../utils/constants'
 
 /** Backend fields we can show an error under. Anything else goes in the alert. */
@@ -33,6 +37,10 @@ const EMPTY_FORM: SignupFormValues = {
  * `POST /api/auth/register/`. On success the user is logged in and sent to onboarding
  * (`/welcome`). Google: a new account goes to onboarding, an existing one home.
  *
+ * Opened from an invite link (`/signup?invite=<code>`): shows "Sam invited you"
+ * and sends the code with the new account (email form and Google), so the new
+ * user gets a friend request from Sam. A wrong code is ignored by the backend.
+ *
  * Accessibility: every field has a visible label and the right `autoComplete`;
  * errors appear under their field and focus jumps to the first one; problems for
  * the whole form are announced in an alert.
@@ -40,6 +48,14 @@ const EMPTY_FORM: SignupFormValues = {
 export default function SignupPage() {
   const { register: createAccount, status } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const inviteCode = searchParams.get('invite')?.trim() || undefined
+  const invite = useInvite(inviteCode ?? null)
+  const inviter = invite?.status === 'ready' ? invite.invite.inviter : null
+  // "Log in" goes back to the invite afterwards, to accept it there.
+  const loginState: RedirectState | undefined = inviteCode
+    ? { from: { pathname: `/invite/${encodeURIComponent(inviteCode)}`, search: '', hash: '' } }
+    : undefined
   const [formError, setFormError] = useState<string | null>(null)
   // True once this page starts signing someone in: it then decides where to go
   // (onboarding), instead of the "already logged in → home" rule below.
@@ -65,6 +81,7 @@ export default function SignupPage() {
         email: values.email,
         password: values.password,
         password_confirm: values.password_confirm,
+        ...(inviteCode ? { invite_code: inviteCode } : {}),
       })
       navigate('/welcome', { replace: true }) // first time: onboarding
     } catch (error) {
@@ -93,15 +110,29 @@ export default function SignupPage() {
       subtitle="Start your streak today."
       footer={
         <>
-          Already have an account? <Link to="/login">Log in</Link>
+          Already have an account?{' '}
+          <Link to="/login" state={loginState}>
+            Log in
+          </Link>
         </>
       }
     >
       <title>{`Sign up | ${APP_NAME}`}</title>
 
+      {inviter && (
+        <div className={inviteStyles.invitedBy}>
+          <Avatar user={inviter} size={40} />
+          <p>
+            <strong>{inviter.full_name}</strong> invited you. Once you've signed up, you'll find
+            their friend request on the Friends page.
+          </p>
+        </div>
+      )}
+
       {formError && <Alert>{formError}</Alert>}
 
       <GoogleSignIn
+        inviteCode={inviteCode}
         onStart={() => setSigningIn(true)}
         onSignedIn={(created) => navigate(created ? '/welcome' : '/', { replace: true })}
         onError={(message) => {

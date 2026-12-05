@@ -20,6 +20,7 @@ import TextField from '../components/TextField'
 import styles from '../features/friends/Friends.module.css'
 import PersonRow from '../features/friends/PersonRow'
 import { useUserSearch } from '../features/friends/useUserSearch'
+import InviteLinkBox from '../features/invites/InviteLinkBox'
 import { APP_NAME } from '../utils/constants'
 
 type Lists =
@@ -266,6 +267,8 @@ export default function FriendsPage() {
         )}
       </section>
 
+      <InviteLinkBox />
+
       {lists.status === 'loading' && <LoadingScreen label="Loading your friends…" />}
       {lists.status === 'error' && <Alert>{lists.message}</Alert>}
       {lists.status === 'ready' && (
@@ -337,7 +340,10 @@ export default function FriendsPage() {
             {lists.friends.length === 0 ? (
               <div className={styles.emptyBox}>
                 <p className={styles.emptyTitle}>No friends yet</p>
-                <p>Search above for people you know, and send them a friend request.</p>
+                <p>
+                  Search above for people you know and send them a friend request, or invite friends
+                  who aren't on {APP_NAME} yet with your link.
+                </p>
               </div>
             ) : (
               <ul className={styles.list} aria-label="Your friends">
