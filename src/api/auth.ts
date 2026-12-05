@@ -32,16 +32,21 @@ export async function login(
   return response.data
 }
 
-/** POST /auth/google/: Google ID token → tokens and user (`created` on first sign-in). */
+/**
+ * POST /auth/google/: Google ID token → tokens and user (`created` on first sign-in).
+ * `inviteCode` (from a friend's invite link) is only used if a new account is made.
+ */
 export async function loginWithGoogle(
   idToken: string,
   rememberMe = false,
   timezone?: string,
+  inviteCode?: string,
 ): Promise<GoogleLoginResponse> {
   const response = await api.post<GoogleLoginResponse>('/auth/google/', {
     id_token: idToken,
     remember_me: rememberMe,
     ...(timezone ? { timezone } : {}),
+    ...(inviteCode ? { invite_code: inviteCode } : {}),
   })
   return response.data
 }

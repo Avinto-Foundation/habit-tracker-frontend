@@ -78,8 +78,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const loginWithGoogle = useCallback<AuthContextValue['loginWithGoogle']>(
-    async (idToken, rememberMe = false) => {
-      const data = await authApi.loginWithGoogle(idToken, rememberMe, getBrowserTimezone())
+    async (idToken, rememberMe = false, inviteCode) => {
+      const data = await authApi.loginWithGoogle(
+        idToken,
+        rememberMe,
+        getBrowserTimezone(),
+        inviteCode,
+      )
       signIn(data.access, data.refresh, data.user, rememberMe)
       return { user: data.user, created: data.created }
     },

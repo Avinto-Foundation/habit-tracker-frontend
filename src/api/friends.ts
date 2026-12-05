@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { FriendRequests, Friendship, Profile, SearchResult } from './types'
+import type { FriendRequests, Friendship, Invite, InviteLink, Profile, SearchResult } from './types'
 
 /** One function per backend friends endpoint. They return the response data or throw. */
 
@@ -61,4 +61,33 @@ export async function unfriend(id: number): Promise<void> {
 export async function getProfile(username: string): Promise<Profile> {
   const response = await api.get<Profile>(`/users/${encodeURIComponent(username)}/`)
   return response.data
+}
+
+/** GET /invite-link/: my personal invite link (made the first time). */
+export async function getInviteLink(): Promise<InviteLink> {
+  const response = await api.get<InviteLink>('/invite-link/')
+  return response.data
+}
+
+/** POST /invite-link/reset/: a new link; the old one stops working. */
+export async function resetInviteLink(): Promise<InviteLink> {
+  const response = await api.post<InviteLink>('/invite-link/reset/')
+  return response.data
+}
+
+/** GET /invites/<code>/: whose link this is (works without logging in). */
+export async function getInvite(code: string): Promise<Invite> {
+  const response = await api.get<Invite>(`/invites/${encodeURIComponent(code)}/`)
+  return response.data
+}
+
+/** POST /invites/<code>/accept/: become friends with the inviter. */
+export async function acceptInvite(code: string): Promise<Friendship> {
+  const response = await api.post<Friendship>(`/invites/${encodeURIComponent(code)}/accept/`)
+  return response.data
+}
+
+/** POST /invites/<code>/decline/: say no (the inviter isn't told). */
+export async function declineInvite(code: string): Promise<void> {
+  await api.post(`/invites/${encodeURIComponent(code)}/decline/`)
 }

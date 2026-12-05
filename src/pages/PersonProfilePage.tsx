@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios'
 import { ArrowLeft, CalendarDays, Check, Lock } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { parseApiError } from '../api/errors'
 import {
   acceptFriendRequest,
@@ -21,6 +21,7 @@ import LoadingScreen from '../components/LoadingScreen'
 import styles from '../features/people/PersonProfile.module.css'
 import SharedHabitRow from '../features/people/SharedHabitRow'
 import { memberSince } from '../features/profile/profileSchemas'
+import { pageNotice } from '../routes/redirect'
 import { APP_NAME } from '../utils/constants'
 
 type Loaded =
@@ -50,9 +51,11 @@ function firstName(profile: Profile) {
  */
 export default function PersonProfilePage() {
   const { username = '' } = useParams()
+  const location = useLocation()
   const [loaded, setLoaded] = useState<(Loaded & { username: string }) | null>(null)
   const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  // e.g. "You and Sam are now friends." after accepting an invite link.
+  const [notice, setNotice] = useState<string | null>(pageNotice(location.state))
   const [error, setError] = useState<string | null>(null)
   const [confirmUnfriend, setConfirmUnfriend] = useState(false)
 

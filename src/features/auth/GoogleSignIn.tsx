@@ -9,6 +9,8 @@ import styles from './GoogleSignIn.module.css'
 export interface GoogleSignInProps {
   /** Keep the login for 7 days (the "Remember me" box on the login page). */
   rememberMe?: boolean
+  /** Code from a friend's invite link, sent along when a new account is made. */
+  inviteCode?: string
   /** Called when Google hands over the token, just before signing in with it. */
   onStart?: () => void
   /** Called after a successful sign-in. `created` is true for a brand-new account. */
@@ -45,7 +47,13 @@ export default function GoogleSignIn(props: GoogleSignInProps) {
   )
 }
 
-function GoogleButton({ rememberMe = false, onStart, onSignedIn, onError }: GoogleSignInProps) {
+function GoogleButton({
+  rememberMe = false,
+  inviteCode,
+  onStart,
+  onSignedIn,
+  onError,
+}: GoogleSignInProps) {
   const { loginWithGoogle } = useAuth()
   const [busy, setBusy] = useState(false)
 
@@ -57,7 +65,7 @@ function GoogleButton({ rememberMe = false, onStart, onSignedIn, onError }: Goog
     setBusy(true)
     onStart?.()
     try {
-      const { created } = await loginWithGoogle(idToken, rememberMe)
+      const { created } = await loginWithGoogle(idToken, rememberMe, inviteCode)
       onSignedIn(created)
     } catch (error) {
       onError(parseApiError(error).message ?? GOOGLE_MESSAGES.popupFailed)

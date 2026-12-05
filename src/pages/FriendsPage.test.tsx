@@ -40,6 +40,11 @@ function region(name: string | RegExp) {
 
 const NO_REQUESTS: FriendRequests = { incoming: [], outgoing: [] }
 
+/** The "3 people found" message under the search box. */
+function searchStatus() {
+  return within(screen.getByRole('region', { name: 'Find people' })).getByRole('status')
+}
+
 describe('FriendsPage', () => {
   // --- The page --------------------------------------------------------------
 
@@ -125,7 +130,7 @@ describe('FriendsPage', () => {
 
     await searchFor('a')
 
-    expect(screen.getByRole('status')).toHaveTextContent('Type at least 2 characters.')
+    expect(searchStatus()).toHaveTextContent('Type at least 2 characters.')
     expect(queries).toEqual([])
   })
 
@@ -140,7 +145,7 @@ describe('FriendsPage', () => {
     expect(results).toHaveTextContent('Aarav Shrestha')
     expect(results).toHaveTextContent('@aarav')
     expect(results).toHaveTextContent('Running every morning')
-    expect(screen.getByRole('status')).toHaveTextContent('1 person found.')
+    expect(searchStatus()).toHaveTextContent('1 person found.')
     expect(queries).toEqual(['aarav']) // not one search per key press
   })
 
@@ -151,7 +156,7 @@ describe('FriendsPage', () => {
 
     await searchFor('zzz')
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No one found'))
+    await waitFor(() => expect(searchStatus()).toHaveTextContent('No one found'))
     expect(screen.queryByRole('list', { name: 'Search results' })).not.toBeInTheDocument()
   })
 

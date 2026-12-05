@@ -7,6 +7,8 @@ import { tokenStore } from '../api/tokens'
 import { expectNoAxeViolations } from '../test/axe'
 import { renderApp } from '../test/renderApp'
 import { apiUrl, server, testUser } from '../test/server'
+import { fakeGoogle } from '../test/fakeGoogle'
+import { CODE, fakeInvite, makeInvite } from '../test/invites'
 import { HOME_HEADING, WELCOME_HEADING } from '../test/session'
 
 const VALID = {
@@ -315,5 +317,82 @@ describe('SignupPage', () => {
     renderApp('/signup')
 
     expect(await screen.findByRole('heading', { name: HOME_HEADING })).toBeInTheDocument()
+  })
+})
+
+describe('SignupPage with an invite link', () => {
+  const URL = `/signup?invite=${CODE}`
+
+  it('says who invited you', async () => {
+    fakeInvite(makeInvite())
+    renderApp(URL)
+
+    expect(await screen.findByText('Aarav Shrestha')).toBeInTheDocument()
+    expect(screen.getByText(/invited you. Once you've signed up/)).toBeInTheDocument()
+  })
+
+  it('sends the invite code with the new account', async () => {
+    fakeInvite(makeInvite())
+    const sent = fakeSignupBackend()
+    renderApp(URL)
+
+    await fillForm()
+    await submit()
+
+    expect(await screen.findByRole('heading', { name: WELCOME_HEADING })).toBeInTheDocument()
+    expect(sent.register).toMatchObject({ invite_code: CODE })
+  })
+
+  it('sends no invite code without an invite link', async () => {
+    const sent = fakeSignupBackend()
+    renderApp('/signup')
+
+    await fillForm()
+    await submit()
+
+    await screen.findByRole('heading', { name: WELCOME_HEADING })
+    expect(sent.register).not.toHaveProperty('invite_code')
+  })
+
+  it('still lets you sign up when the link no longer works', async () => {
+    fakeInvite('not_found')
+    const sent = fakeSignupBackend()
+    renderApp(URL)
+
+    await fillForm()
+    await submit()
+
+    expect(await screen.findByRole('heading', { name: WELCOME_HEADING })).toBeInTheDocument()
+    expect(screen.queryByText(/invited you/)).not.toBeInTheDocument()
+    expect(sent.register).toMatchObject({ invite_code: CODE })
+  })
+
+  it('sends the invite code when signing up with Google', async () => {
+    fakeInvite(makeInvite())
+    fakeGoogle.reset()
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.post(apiUrl('/auth/google/'), async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json(
+          { access: 'g-access', refresh: 'g-refresh', user: testUser, created: true },
+          { status: 201 },
+        )
+      }),
+    )
+    renderApp(URL)
+
+    await userEvent.click(screen.getByRole('button', { name: /Continue with Google/ }))
+
+    expect(await screen.findByRole('heading', { name: WELCOME_HEADING })).toBeInTheDocument()
+    expect(body).toMatchObject({ invite_code: CODE })
+  })
+
+  it('has no accessibility problems', async () => {
+    fakeInvite(makeInvite())
+    const { container } = renderApp(URL)
+    await screen.findByText('Aarav Shrestha')
+
+    await expectNoAxeViolations(container)
   })
 })

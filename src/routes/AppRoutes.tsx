@@ -7,6 +7,7 @@ import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import FriendsPage from '../pages/FriendsPage'
 import HabitDetailPage from '../pages/HabitDetailPage'
 import HabitsPage from '../pages/HabitsPage'
+import InvitePage from '../pages/InvitePage'
 import LoginPage from '../pages/LoginPage'
 import NewHabitPage from '../pages/NewHabitPage'
 import NewSquadPage from '../pages/NewSquadPage'
@@ -35,6 +36,8 @@ export default function AppRoutes() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        {/* Works logged in or not */}
+        <Route path="/invite/:code" element={<InvitePage />} />
         {import.meta.env.DEV && (
           <Route path="/dev/components" element={<ComponentsPreviewPage />} />
         )}
