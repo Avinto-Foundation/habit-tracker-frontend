@@ -20,6 +20,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
 import SharedHabitRow from '../features/people/SharedHabitRow'
+import FeedList from '../features/feed/FeedList'
 import styles from '../features/squads/Squads.module.css'
 import { firstName, membersText } from '../features/squads/squadText'
 import { useAuth } from '../hooks/useAuth'
@@ -421,6 +422,19 @@ export default function SquadPage() {
           )}
         </section>
       )}
+
+      {/* --- Squad activity --- */}
+      <section aria-labelledby="activity-heading" className={styles.section}>
+        <h2 id="activity-heading">Squad activity</h2>
+        <FeedList
+          key={squad.id}
+          squadId={squad.id}
+          step={5}
+          idPrefix="squad-feed"
+          label={`Check-ins in ${squad.name}`}
+          empty={<p>No check-ins in this squad yet.</p>}
+        />
+      </section>
 
       {/* --- Leave / delete --- */}
       <section aria-labelledby="leave-heading" className={`${styles.section} ${styles.danger}`}>

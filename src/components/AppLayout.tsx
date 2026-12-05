@@ -39,6 +39,9 @@ export default function AppLayout() {
               <NavLink to="/" end className={styles.navLink}>
                 Today
               </NavLink>
+              <NavLink to="/feed" className={styles.navLink}>
+                Feed
+              </NavLink>
               <NavLink to="/habits" className={styles.navLink}>
                 Habits
               </NavLink>

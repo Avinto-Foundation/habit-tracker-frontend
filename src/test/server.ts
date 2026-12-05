@@ -32,11 +32,13 @@ export const emptyToday: Today = {
  * habits), because many tests end on the home page (e.g. after logging in).
  * Tests about the Today page replace it with `server.use(...)`.
  *
- * The same goes for my invite link (GET /invite-link/), shown on the Friends page.
+ * The same goes for my invite link (GET /invite-link/), shown on the Friends page,
+ * and the feed (GET /feed/, empty), shown on the Feed and squad pages.
  */
 export const server = setupServer(
   http.get(apiUrl('/habits/today/'), () => HttpResponse.json(emptyToday)),
   http.get(apiUrl('/invite-link/'), () => HttpResponse.json(sampleInviteLink)),
+  http.get(apiUrl('/feed/'), () => HttpResponse.json({ next: null, previous: null, results: [] })),
 )
 
 /** A sample user, as the backend would send it. */

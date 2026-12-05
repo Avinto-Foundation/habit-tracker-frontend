@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type { SquadDetail } from '../api/types'
 import { expectNoAxeViolations } from '../test/axe'
+import { fakeFeed, makeFeedItems } from '../test/feed'
 import { AARAV, makeFriendship, MAYA, NIRA } from '../test/friends'
 import { renderApp } from '../test/renderApp'
 import { apiUrl, server } from '../test/server'
@@ -338,5 +339,38 @@ describe('SquadPage', () => {
     await screen.findByRole('combobox', { name: 'Friend' })
 
     await expectNoAxeViolations(container)
+  })
+})
+
+describe('SquadPage, squad activity', () => {
+  function activity() {
+    return within(screen.getByRole('region', { name: 'Squad activity' }))
+  }
+
+  it("shows the squad's latest 5 check-ins and asks for this squad only", async () => {
+    const sent = fakeFeed(makeFeedItems(8))
+    await openSquad()
+
+    await activity().findByText('Habit 8')
+    expect(activity().getAllByRole('listitem')).toHaveLength(5)
+    expect(sent[0].get('squad')).toBe('5')
+  })
+
+  it('"Load more" shows the next ones', async () => {
+    fakeFeed(makeFeedItems(8))
+    await openSquad()
+    await activity().findByText('Habit 8')
+
+    await userEvent.click(activity().getByRole('button', { name: 'Load more' }))
+
+    expect(activity().getAllByRole('listitem')).toHaveLength(8)
+    expect(activity().getByText("You're all caught up.")).toBeInTheDocument()
+  })
+
+  it('says when there are no check-ins yet', async () => {
+    fakeFeed([])
+    await openSquad()
+
+    expect(await activity().findByText('No check-ins in this squad yet.')).toBeInTheDocument()
   })
 })
