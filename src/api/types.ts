@@ -249,6 +249,10 @@ export interface Profile extends UserCard {
   date_joined: string
   /** Habits they share with friends; null when you aren't friends. */
   habits: SharedHabit[] | null
+  /** I already nudged them today. */
+  nudged_today: boolean
+  /** Show the Nudge button (friend or squad mate, not nudged yet, something left to do today). */
+  can_nudge: boolean
 }
 
 /** Your role in a squad. */
@@ -274,6 +278,10 @@ export interface SquadMember {
   role: SquadRole
   joined_at: string
   habits: SharedHabit[]
+  /** I already nudged them today. */
+  nudged_today: boolean
+  /** Show the Nudge button (not me, not nudged yet, something left to do today). */
+  can_nudge: boolean
 }
 
 /** An invite waiting for an answer, as squad members see it. */
@@ -349,6 +357,10 @@ export interface FeedItem {
   /** Set when this check-in reached a milestone, e.g. 7 (days) or 4 (weeks). */
   milestone: number | null
   created_at: string
+  /** How many people reacted with each emoji (all four, 0 when none). */
+  reactions: ReactionCounts
+  /** My reaction, or null. */
+  my_reaction: ReactionEmoji | null
 }
 
 /** One page of the feed (GET /feed/). `next` is the link to the next page, or null. */
@@ -356,4 +368,37 @@ export interface FeedPage {
   next: string | null
   previous: string | null
   results: FeedItem[]
+}
+
+/** The four reactions: 🔥 fire, 👏 clap, 💪 strong, ❤️ heart. */
+export type ReactionEmoji = 'fire' | 'clap' | 'strong' | 'heart'
+
+/** How many people reacted with each emoji. */
+export type ReactionCounts = Record<ReactionEmoji, number>
+
+/** An item's reactions after I reacted (PUT /feed/<id>/reaction/). */
+export interface ReactionSummary {
+  reactions: ReactionCounts
+  my_reaction: ReactionEmoji | null
+}
+
+/** Who reacted, and with what (GET /feed/<id>/reactions/). */
+export interface Reaction {
+  user: UserCard
+  emoji: ReactionEmoji
+  updated_at: string
+}
+
+/** The three nudge messages (no free text). */
+export type NudgeMessage = 'keep_going' | 'you_got_this' | 'dont_break_streak'
+
+/** A nudge (GET / POST /nudges/). */
+export interface Nudge {
+  id: number
+  sender: UserCard
+  receiver: UserCard
+  message: NudgeMessage
+  /** The message as text, e.g. "Keep going!". */
+  message_text: string
+  created_at: string
 }

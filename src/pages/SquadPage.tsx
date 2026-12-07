@@ -19,6 +19,7 @@ import Button from '../components/Button'
 import ConfirmDialog from '../components/ConfirmDialog'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
+import NudgeButton from '../features/nudges/NudgeButton'
 import SharedHabitRow from '../features/people/SharedHabitRow'
 import FeedList from '../features/feed/FeedList'
 import styles from '../features/squads/Squads.module.css'
@@ -41,7 +42,8 @@ const memberRow = (username: string) => `member-${username}`
 
 /**
  * A squad's page (`/squads/:id`): name, icon, description, then every member with
- * the habits they share (streaks, done today) and pending invites.
+ * the habits they share (streaks, done today), a Nudge button for members who
+ * still have something to do today, and pending invites.
  *
  * The owner can also invite friends, cancel invites, remove members, edit and
  * delete the squad. Anyone can leave. After every action the squad is loaded again,
@@ -301,6 +303,13 @@ export default function SquadPage() {
                     </Button>
                   )}
                 </div>
+                {!isMe && (
+                  <NudgeButton
+                    person={member.user}
+                    canNudge={member.can_nudge}
+                    nudgedToday={member.nudged_today}
+                  />
+                )}
                 {member.habits.length === 0 ? (
                   <p className={styles.noHabits}>
                     {isMe

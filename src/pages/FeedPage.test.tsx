@@ -52,7 +52,8 @@ describe('FeedPage', () => {
 
     const [item] = await screen.findAllByRole('listitem')
     expect(item).toHaveTextContent('🎉 7-day streak!')
-    expect(item).not.toHaveTextContent('🔥')
+    // The milestone replaces the usual "🔥 7-day streak" line.
+    expect(item).not.toHaveTextContent('🔥 7-day streak')
   })
 
   it('uses weeks for weekly habits', async () => {
