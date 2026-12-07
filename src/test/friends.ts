@@ -109,6 +109,8 @@ export function makeProfile(user: UserCard = AARAV, overrides: Partial<Profile> 
     friendship_id: null,
     date_joined: '2026-11-10T08:00:00Z',
     habits: null,
+    nudged_today: false,
+    can_nudge: false,
     ...overrides,
   }
 }

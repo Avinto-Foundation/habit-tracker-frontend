@@ -33,8 +33,17 @@ export function makeMember(
   user: UserCard,
   role: SquadMember['role'] = 'member',
   habits = [makeSharedHabit()],
+  nudge: Partial<Pick<SquadMember, 'nudged_today' | 'can_nudge'>> = {},
 ): SquadMember {
-  return { user, role, joined_at: '2026-12-01T08:00:00Z', habits }
+  return {
+    user,
+    role,
+    joined_at: '2026-12-01T08:00:00Z',
+    habits,
+    nudged_today: false,
+    can_nudge: false,
+    ...nudge,
+  }
 }
 
 /** An invite waiting for an answer, as members see it. */

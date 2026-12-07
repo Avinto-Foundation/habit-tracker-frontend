@@ -186,3 +186,8 @@
   font-size: var(--text-lg);
   font-weight: 600;
 }
+
+/* The Nudge button, under the friendship buttons. */
+.nudge {
+  margin-top: var(--space-3);
+}

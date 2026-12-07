@@ -7,6 +7,7 @@ import type { Today, TodayHabit } from '../api/types'
 import Alert from '../components/Alert'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
+import ReceivedNudges from '../features/nudges/ReceivedNudges'
 import { formatDay, greeting } from '../features/today/greeting'
 import TodayHabitRow from '../features/today/TodayHabitRow'
 import { withDone } from '../features/today/todayState'
@@ -25,6 +26,8 @@ type LoadState =
  * Tapping a check button updates the screen at once, then saves; if saving fails
  * the habit goes back and an error is shown. After saving, today's data is
  * reloaded quietly so streaks and weekly progress are exactly the server's.
+ *
+ * Nudges from friends and squad mates are shown above the habits (if any).
  *
  * Accessibility: progress and the celebration are in a status region, so screen
  * readers announce "4 of 5 done" after each tap; the bar is a labelled progressbar.
@@ -123,6 +126,8 @@ export default function TodayPage() {
           Manage habits
         </LinkButton>
       </div>
+
+      <ReceivedNudges />
 
       {state.status === 'loading' && <LoadingScreen label="Loading today's habits…" />}
       {state.status === 'error' && <Alert>{state.message}</Alert>}

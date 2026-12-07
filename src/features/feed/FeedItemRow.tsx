@@ -3,6 +3,7 @@ import type { FeedItem } from '../../api/types'
 import Avatar from '../../components/Avatar'
 import { fullDateTime, streakPhrase, timeAgo } from './feedText'
 import styles from './Feed.module.css'
+import ReactionBar from './ReactionBar'
 
 export interface FeedItemRowProps {
   item: FeedItem
@@ -14,7 +15,8 @@ export interface FeedItemRowProps {
 
 /**
  * One check-in in the feed: "Aarav Shrestha checked in 🏃 Run · 5 min ago", then
- * the streak ("🔥 12-day streak") or a milestone ("🎉 7-day streak!", highlighted).
+ * the streak ("🔥 12-day streak") or a milestone ("🎉 7-day streak!", highlighted),
+ * then the reactions (see ReactionBar).
  *
  * Accessibility: reads as plain sentences; emojis are decoration (hidden from
  * screen readers) because the words already say it; the time is a `<time>` with
@@ -68,6 +70,7 @@ export default function FeedItemRow({ item, mine, id }: FeedItemRowProps) {
             </p>
           )
         )}
+        <ReactionBar item={item} mine={mine} />
       </div>
     </li>
   )

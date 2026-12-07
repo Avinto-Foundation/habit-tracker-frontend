@@ -1,9 +1,12 @@
 import { http, HttpResponse } from 'msw'
-import type { FeedItem, FeedPage } from '../api/types'
+import type { FeedItem, FeedPage, ReactionCounts } from '../api/types'
 import { AARAV } from './friends'
 import { apiUrl, server } from './server'
 
 const MINUTE = 60_000
+
+/** Nobody reacted. */
+export const NO_REACTIONS: ReactionCounts = { fire: 0, clap: 0, strong: 0, heart: 0 }
 
 /** A feed item: by default Aarav checked in "Run" 5 minutes ago, 12-day streak. */
 export function makeFeedItem(id: number, overrides: Partial<FeedItem> = {}): FeedItem {
@@ -18,6 +21,8 @@ export function makeFeedItem(id: number, overrides: Partial<FeedItem> = {}): Fee
     streak_unit: 'days',
     milestone: null,
     created_at: new Date(Date.now() - 5 * MINUTE).toISOString(),
+    reactions: { ...NO_REACTIONS },
+    my_reaction: null,
     ...overrides,
   }
 }

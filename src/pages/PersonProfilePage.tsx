@@ -19,6 +19,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
 import styles from '../features/people/PersonProfile.module.css'
+import NudgeButton from '../features/nudges/NudgeButton'
 import SharedHabitRow from '../features/people/SharedHabitRow'
 import { memberSince } from '../features/profile/profileSchemas'
 import { pageNotice } from '../routes/redirect'
@@ -39,7 +40,8 @@ function firstName(profile: Profile) {
 /**
  * Someone's profile (`/people/:username`): photo, name, @username, bio and member
  * since, with the right friend buttons (Add friend, Cancel request, Accept / Decline,
- * Unfriend). Friends also see the habits they share, with streaks. Your own
+ * Unfriend). Friends also see the habits they share, with streaks, and friends and
+ * squad mates who still have something to do today can be nudged. Your own
  * username shows your profile the way friends see it.
  *
  * After every action the profile is loaded again, so buttons and habits always
@@ -293,6 +295,16 @@ export default function PersonProfilePage() {
           >
             {actions()}
           </div>
+          {profile.friendship_status !== 'self' && (
+            <div className={styles.nudge}>
+              <NudgeButton
+                key={profile.username}
+                person={profile}
+                canNudge={profile.can_nudge}
+                nudgedToday={profile.nudged_today}
+              />
+            </div>
+          )}
         </div>
       </div>
 

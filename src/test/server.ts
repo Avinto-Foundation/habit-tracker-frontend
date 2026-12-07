@@ -33,12 +33,14 @@ export const emptyToday: Today = {
  * Tests about the Today page replace it with `server.use(...)`.
  *
  * The same goes for my invite link (GET /invite-link/), shown on the Friends page,
- * and the feed (GET /feed/, empty), shown on the Feed and squad pages.
+ * and the feed (GET /feed/, empty), shown on the Feed and squad pages, and the
+ * nudges I received (GET /nudges/, none), shown on the Today page.
  */
 export const server = setupServer(
   http.get(apiUrl('/habits/today/'), () => HttpResponse.json(emptyToday)),
   http.get(apiUrl('/invite-link/'), () => HttpResponse.json(sampleInviteLink)),
   http.get(apiUrl('/feed/'), () => HttpResponse.json({ next: null, previous: null, results: [] })),
+  http.get(apiUrl('/nudges/'), () => HttpResponse.json([])),
 )
 
 /** A sample user, as the backend would send it. */
