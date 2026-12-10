@@ -402,3 +402,19 @@ export interface Nudge {
   message_text: string
   created_at: string
 }
+
+/**
+ * A live update pushed by the server over the WebSocket (see features/live).
+ * Sent only after the change is saved, and only to people allowed to see it.
+ */
+export type LiveEvent =
+  | { type: 'feed.created'; data: FeedItem }
+  | { type: 'feed.deleted'; data: { id: number } }
+  | { type: 'reactions.updated'; data: { id: number; reactions: ReactionCounts } }
+  | { type: 'nudge.received'; data: Nudge }
+
+/** The names of the live events. */
+export type LiveEventType = LiveEvent['type']
+
+/** What comes with a live event of type `T`. */
+export type LiveEventData<T extends LiveEventType> = Extract<LiveEvent, { type: T }>['data']

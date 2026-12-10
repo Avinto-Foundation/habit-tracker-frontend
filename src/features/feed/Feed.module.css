@@ -211,3 +211,8 @@
   font-size: var(--text-sm);
   color: var(--color-error);
 }
+
+/* "Show 2 new check-ins", above the list. */
+.fresh {
+  margin-bottom: var(--space-3);
+}

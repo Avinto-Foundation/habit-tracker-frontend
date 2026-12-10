@@ -4,6 +4,7 @@ import { parseApiError } from '../../api/errors'
 import { listReactions, removeReaction, setReaction } from '../../api/reactions'
 import type { FeedItem, Reaction, ReactionEmoji, ReactionSummary } from '../../api/types'
 import Avatar from '../../components/Avatar'
+import { useLiveEvent } from '../../hooks/useLiveEvent'
 import styles from './Feed.module.css'
 import { REACTIONS, countsText, peopleText, totalReactions, withReaction } from './reactionText'
 
@@ -23,6 +24,8 @@ export interface ReactionBarProps {
  *
  * Tapping an emoji sets my reaction; tapping it again removes it; tapping another
  * switches. The counts change at once and go back (with a message) if saving fails.
+ *
+ * Counts also change live when other people react (my own choice stays as it is).
  *
  * Accessibility: each emoji is a toggle button (`aria-pressed`) named in words
  * ("Fire, 3 people"); "See who reacted" says whether the list is open
@@ -47,6 +50,17 @@ export default function ReactionBar({ item, mine }: ReactionBarProps) {
       setWho({ status: 'error', message: parseApiError(err).message ?? '' })
     }
   }
+
+  useLiveEvent('reactions.updated', ({ id, reactions }) => {
+    if (id !== item.id) return
+    setSummary((current) => ({ ...current, reactions }))
+    // Keep an open "who reacted" list up to date, without a "Loading…" flash.
+    if (who?.status === 'ready') {
+      listReactions(item.id)
+        .then((list) => setWho((current) => (current ? { status: 'ready', list } : current)))
+        .catch(() => {})
+    }
+  })
 
   async function choose(emoji: ReactionEmoji) {
     if (saving.current) return

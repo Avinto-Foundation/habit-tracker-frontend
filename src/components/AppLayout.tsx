@@ -1,5 +1,6 @@
 import { Flame } from 'lucide-react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import LiveProvider from '../features/live/LiveProvider'
 import { useAuth } from '../hooks/useAuth'
 import { APP_NAME } from '../utils/constants'
 import AccountMenu from './AccountMenu'
@@ -12,6 +13,9 @@ import styles from './AppLayout.module.css'
  * Header: logged in → "Today", "Habits" and "Friends" links and the account menu (photo or
  * initials, with "Your profile" and "Log out");
  * logged out → Log in / Sign up links; while checking a saved login → nothing.
+ *
+ * While logged in, live updates (new check-ins, reactions, nudges) arrive through
+ * LiveProvider.
  */
 export default function AppLayout() {
   const { user, status, logout } = useAuth()
@@ -23,7 +27,7 @@ export default function AppLayout() {
   }
 
   return (
-    <>
+    <LiveProvider enabled={status === 'authenticated'}>
       <a href="#main-content" className={styles.skipLink}>
         Skip to main content
       </a>
@@ -74,6 +78,6 @@ export default function AppLayout() {
       <main id="main-content" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
-    </>
+    </LiveProvider>
   )
 }
