@@ -1,0 +1,4 @@
+# Allow all crawlers. The app pages need a login, so only the public pages
+# (log in, sign up) are worth indexing.
+User-agent: *
+Allow: /

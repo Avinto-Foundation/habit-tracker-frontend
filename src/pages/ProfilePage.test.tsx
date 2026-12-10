@@ -111,7 +111,7 @@ describe('ProfilePage', () => {
       timezone: 'Europe/London',
     })
     expect(screen.getByRole('heading', { level: 1, name: 'Samikshya A' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Account menu for Samikshya A' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Samikshya account menu' })).toBeVisible()
   })
 
   it('counts bio characters as the user types', async () => {
@@ -199,7 +199,7 @@ describe('ProfilePage', () => {
       'src',
       PHOTO_URL,
     )
-    const header = screen.getByRole('button', { name: /^Account menu/ })
+    const header = screen.getByRole('button', { name: / account menu$/ })
     expect(header.querySelector('img')).toHaveAttribute('src', PHOTO_URL)
     expect(screen.getByLabelText('Change photo')).toBeInTheDocument()
   })

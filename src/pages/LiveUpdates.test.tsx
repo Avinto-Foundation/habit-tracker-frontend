@@ -72,7 +72,7 @@ describe('Live connection', () => {
     await screen.findByRole('heading', { level: 1, name: HOME_HEADING })
     await waitForLive(live)
 
-    await user.click(screen.getByRole('button', { name: /Account menu/ }))
+    await user.click(screen.getByRole('button', { name: /account menu/ }))
     await user.click(screen.getByRole('button', { name: 'Log out' }))
 
     await screen.findByRole('heading', { level: 1, name: 'Welcome back' })

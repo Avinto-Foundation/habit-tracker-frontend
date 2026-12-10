@@ -120,7 +120,7 @@ describe('AppLayout header', () => {
     startLoggedIn()
     renderApp('/')
 
-    const button = await screen.findByRole('button', { name: 'Account menu for Sam Adhikari' })
+    const button = await screen.findByRole('button', { name: 'Sam account menu' })
     expect(button).toHaveTextContent('SASam')
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
@@ -138,7 +138,7 @@ describe('AppLayout header', () => {
     renderApp('/')
     await screen.findByRole('heading', { name: HOME_HEADING })
 
-    await userEvent.click(screen.getByRole('button', { name: /^Account menu/ }))
+    await userEvent.click(screen.getByRole('button', { name: / account menu$/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
 
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
