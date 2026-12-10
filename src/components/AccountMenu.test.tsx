@@ -11,7 +11,7 @@ async function openApp(user = testUser) {
   startLoggedIn(user)
   const view = renderApp('/')
   await screen.findByRole('heading', { name: HOME_HEADING })
-  return { ...view, button: screen.getByRole('button', { name: /^Account menu for/ }) }
+  return { ...view, button: screen.getByRole('button', { name: / account menu$/ }) }
 }
 
 describe('AccountMenu (header)', () => {
@@ -39,6 +39,15 @@ describe('AccountMenu (header)', () => {
     const { button } = await openApp({ ...testUser, avatar: 'http://x/me.webp' })
 
     expect(button.querySelector('img')).toHaveAttribute('src', 'http://x/me.webp')
+  })
+
+  it('its name starts with the visible first name (WCAG 2.5.3 Label in Name)', async () => {
+    const { button } = await openApp()
+
+    // Voice-control users can say "click Sam"; screen readers hear the rest.
+    expect(button).toHaveAccessibleName('Sam account menu')
+    expect(button).not.toHaveAttribute('aria-label')
+    expect(within(button).getByText('Sam')).toBeVisible()
   })
 
   it('Esc closes it and puts focus back on the button', async () => {

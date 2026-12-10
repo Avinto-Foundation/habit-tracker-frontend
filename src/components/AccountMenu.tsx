@@ -18,6 +18,11 @@ export interface AccountMenuProps {
  * (`aria-expanded`); Esc closes it and puts focus back on the button; clicking
  * outside or opening a page closes it. The panel holds a normal link and button,
  * so Tab, Enter and screen readers work as usual.
+ *
+ * The button's name comes from its own text: the visible first name plus
+ * "account menu" for screen readers only (e.g. "Sam account menu"). So the name
+ * starts with what people see, and voice-control users can say "click Sam"
+ * (WCAG 2.5.3 Label in Name). There is no `aria-label`, which would replace it.
  */
 export default function AccountMenu({ user, onLogout }: AccountMenuProps) {
   const [open, setOpen] = useState(false)
@@ -60,13 +65,11 @@ export default function AccountMenu({ user, onLogout }: AccountMenuProps) {
         className={styles.button}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`Account menu for ${user.full_name}`}
         onClick={() => setOpen((current) => !current)}
       >
         <Avatar user={user} size={32} />
-        <span className={styles.name} aria-hidden="true">
-          {firstName}
-        </span>
+        <span className={styles.name}>{firstName}</span>
+        <span className="sr-only">{' account menu'}</span>
         <ChevronDown size={16} aria-hidden="true" className={styles.chevron} />
       </button>
 
