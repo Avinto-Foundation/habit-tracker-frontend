@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse, ws } from 'msw'
 import { setupServer } from 'msw/node'
 import { API_BASE_URL } from '../api/client'
 import type { InviteLink, Today, User } from '../api/types'
@@ -7,6 +7,13 @@ import type { InviteLink, Today, User } from '../api/types'
 export function apiUrl(path: string): string {
   return `${API_BASE_URL}${path}`
 }
+
+/**
+ * The live updates WebSocket. Tests play the server with it (see test/live.ts).
+ * The address is the one the app builds from the API address; the ticket in the
+ * query string doesn't matter for matching.
+ */
+export const liveSocket = ws.link('ws://localhost:8000/ws/')
 
 /** My invite link, as GET /invite-link/ returns it. */
 export const sampleInviteLink: InviteLink = {
@@ -34,13 +41,19 @@ export const emptyToday: Today = {
  *
  * The same goes for my invite link (GET /invite-link/), shown on the Friends page,
  * and the feed (GET /feed/, empty), shown on the Feed and squad pages, and the
- * nudges I received (GET /nudges/, none), shown on the Today page.
+ * nudges I received (GET /nudges/, none), shown on the Today page, and a ticket
+ * for the live updates WebSocket (POST /ws-ticket/), asked for on every page
+ * while logged in, and the WebSocket itself (accepted; nothing is sent).
  */
 export const server = setupServer(
   http.get(apiUrl('/habits/today/'), () => HttpResponse.json(emptyToday)),
   http.get(apiUrl('/invite-link/'), () => HttpResponse.json(sampleInviteLink)),
   http.get(apiUrl('/feed/'), () => HttpResponse.json({ next: null, previous: null, results: [] })),
   http.get(apiUrl('/nudges/'), () => HttpResponse.json([])),
+  http.post(apiUrl('/ws-ticket/'), () =>
+    HttpResponse.json({ ticket: 'test-ticket', expires_at: '2026-12-10T08:00:30Z' }),
+  ),
+  liveSocket.addEventListener('connection', () => {}),
 )
 
 /** A sample user, as the backend would send it. */

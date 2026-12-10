@@ -440,6 +440,7 @@ export default function SquadPage() {
           squadId={squad.id}
           step={5}
           idPrefix="squad-feed"
+          acceptLive={(item) => squad.members.some((m) => m.user.username === item.user.username)}
           label={`Check-ins in ${squad.name}`}
           empty={<p>No check-ins in this squad yet.</p>}
         />

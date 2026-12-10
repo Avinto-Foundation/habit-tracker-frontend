@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { listNudges } from '../../api/nudges'
 import type { Nudge } from '../../api/types'
 import Avatar from '../../components/Avatar'
+import { useLiveEvent } from '../../hooks/useLiveEvent'
 import { fullDateTime, timeAgo } from '../feed/feedText'
 import styles from './Nudges.module.css'
 
@@ -12,7 +13,7 @@ const SHOWN = 5
 /**
  * "Nudges for you" on the Today page: who nudged me lately (last 7 days) and with
  * which message. Shows nothing when there are none, or if they can't be loaded
- * (the page still works without them).
+ * (the page still works without them). New nudges appear live.
  *
  * Accessibility: a labelled section with an `<h2>` and a list; times are `<time>`
  * elements with the full date for screen readers.
@@ -31,6 +32,10 @@ export default function ReceivedNudges() {
       ignore = true
     }
   }, [])
+
+  useLiveEvent('nudge.received', (nudge) => {
+    setNudges((current) => [nudge, ...current.filter((n) => n.id !== nudge.id)])
+  })
 
   if (nudges.length === 0) return null
 
