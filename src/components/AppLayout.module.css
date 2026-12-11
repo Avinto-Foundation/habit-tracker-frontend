@@ -87,3 +87,20 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* Phones: the logo, bell and account menu on the first row; the page links on
+   their own row below (they scroll sideways if they still don't fit). */
+@media (max-width: 640px) {
+  .headerInner {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .mainNav {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+    gap: var(--space-2);
+    overflow-x: auto;
+  }
+}
