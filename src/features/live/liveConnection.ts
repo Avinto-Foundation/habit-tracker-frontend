@@ -1,4 +1,4 @@
-import type { LiveEvent } from '../../api/types'
+import type { LiveEvent, LiveEventType } from '../../api/types'
 
 /** How long to wait before reconnecting: 1s, 2s, 5s, 10s, then every 30s. */
 export const RETRY_DELAYS = [1_000, 2_000, 5_000, 10_000, 30_000] as const
@@ -133,13 +133,25 @@ export class LiveConnection {
   }
 }
 
-const EVENT_TYPES = new Set(['feed.created', 'feed.deleted', 'reactions.updated', 'nudge.received'])
+/** Every event the app knows. Typed, so a new event type can't be forgotten here. */
+const EVENT_TYPES: Record<LiveEventType, true> = {
+  'feed.created': true,
+  'feed.deleted': true,
+  'reactions.updated': true,
+  'nudge.received': true,
+  'notification.created': true,
+  'notification.deleted': true,
+  'notifications.read': true,
+}
 
 /** Only the events we know (not "pong", and nothing unexpected). */
 function isEvent(value: unknown): value is LiveEvent {
   if (typeof value !== 'object' || value === null) return false
   const { type, data } = value as { type?: unknown; data?: unknown }
   return (
-    typeof type === 'string' && EVENT_TYPES.has(type) && typeof data === 'object' && data !== null
+    typeof type === 'string' &&
+    Object.hasOwn(EVENT_TYPES, type) &&
+    typeof data === 'object' &&
+    data !== null
   )
 }

@@ -403,6 +403,34 @@ export interface Nudge {
   created_at: string
 }
 
+/** What a notification is about. */
+export type NotificationType =
+  'friend_request' | 'friend_accepted' | 'squad_invite' | 'reaction' | 'nudge'
+
+/**
+ * Something that happened to me (GET /notifications/). Called `AppNotification`
+ * so it isn't confused with the browser's own `Notification`.
+ */
+export interface AppNotification {
+  id: number
+  type: NotificationType
+  /** Who did it. */
+  actor: UserCard
+  /** Ready to show, e.g. "Aarav Shrestha reacted 🔥 to your check-in: Run". */
+  text: string
+  /** The page to open, e.g. "/friends" or "/people/aarav". */
+  link: string
+  read: boolean
+  created_at: string
+}
+
+/** One page of notifications. `next` is the link to the next page, or null. */
+export interface NotificationPage {
+  next: string | null
+  previous: string | null
+  results: AppNotification[]
+}
+
 /**
  * A live update pushed by the server over the WebSocket (see features/live).
  * Sent only after the change is saved, and only to people allowed to see it.
@@ -412,6 +440,9 @@ export type LiveEvent =
   | { type: 'feed.deleted'; data: { id: number } }
   | { type: 'reactions.updated'; data: { id: number; reactions: ReactionCounts } }
   | { type: 'nudge.received'; data: Nudge }
+  | { type: 'notification.created'; data: AppNotification }
+  | { type: 'notification.deleted'; data: { id: number; read: boolean } }
+  | { type: 'notifications.read'; data: { ids: number[] } }
 
 /** The names of the live events. */
 export type LiveEventType = LiveEvent['type']

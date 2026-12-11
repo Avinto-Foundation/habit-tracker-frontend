@@ -43,13 +43,15 @@ export const emptyToday: Today = {
  * and the feed (GET /feed/, empty), shown on the Feed and squad pages, and the
  * nudges I received (GET /nudges/, none), shown on the Today page, and a ticket
  * for the live updates WebSocket (POST /ws-ticket/), asked for on every page
- * while logged in, and the WebSocket itself (accepted; nothing is sent).
+ * while logged in, and the WebSocket itself (accepted; nothing is sent), and the
+ * number on the notifications bell (GET /notifications/unread-count/, 0).
  */
 export const server = setupServer(
   http.get(apiUrl('/habits/today/'), () => HttpResponse.json(emptyToday)),
   http.get(apiUrl('/invite-link/'), () => HttpResponse.json(sampleInviteLink)),
   http.get(apiUrl('/feed/'), () => HttpResponse.json({ next: null, previous: null, results: [] })),
   http.get(apiUrl('/nudges/'), () => HttpResponse.json([])),
+  http.get(apiUrl('/notifications/unread-count/'), () => HttpResponse.json({ count: 0 })),
   http.post(apiUrl('/ws-ticket/'), () =>
     HttpResponse.json({ ticket: 'test-ticket', expires_at: '2026-12-10T08:00:30Z' }),
   ),

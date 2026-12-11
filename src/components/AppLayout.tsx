@@ -1,6 +1,7 @@
 import { Flame } from 'lucide-react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import LiveProvider from '../features/live/LiveProvider'
+import NotificationBell from '../features/notifications/NotificationBell'
 import { useAuth } from '../hooks/useAuth'
 import { APP_NAME } from '../utils/constants'
 import AccountMenu from './AccountMenu'
@@ -10,12 +11,13 @@ import styles from './AppLayout.module.css'
  * The frame around every page: a "Skip to main content" link, the header (logo +
  * account links) and a `<main>` where the current page (`<Outlet />`) is shown.
  *
- * Header: logged in → "Today", "Habits" and "Friends" links and the account menu (photo or
- * initials, with "Your profile" and "Log out");
+ * Header: logged in → "Today", "Feed", "Habits", "Friends" and "Squads" links, the
+ * notifications bell, and the account menu (photo or initials, with "Your profile"
+ * and "Log out");
  * logged out → Log in / Sign up links; while checking a saved login → nothing.
  *
- * While logged in, live updates (new check-ins, reactions, nudges) arrive through
- * LiveProvider.
+ * While logged in, live updates (new check-ins, reactions, nudges, notifications)
+ * arrive through LiveProvider.
  */
 export default function AppLayout() {
   const { user, status, logout } = useAuth()
@@ -60,7 +62,10 @@ export default function AppLayout() {
 
           <nav aria-label="Account" className={styles.nav}>
             {status === 'authenticated' && user && (
-              <AccountMenu user={user} onLogout={() => void handleLogout()} />
+              <>
+                <NotificationBell />
+                <AccountMenu user={user} onLogout={() => void handleLogout()} />
+              </>
             )}
             {status === 'anonymous' && (
               <>
