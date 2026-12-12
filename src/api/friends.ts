@@ -75,6 +75,12 @@ export async function resetInviteLink(): Promise<InviteLink> {
   return response.data
 }
 
+/** POST /invite-link/email/: email my invite link to someone. Returns the message to show. */
+export async function inviteByEmail(email: string): Promise<string> {
+  const response = await api.post<{ detail: string }>('/invite-link/email/', { email })
+  return response.data.detail
+}
+
 /** GET /invites/<code>/: whose link this is (works without logging in). */
 export async function getInvite(code: string): Promise<Invite> {
   const response = await api.get<Invite>(`/invites/${encodeURIComponent(code)}/`)

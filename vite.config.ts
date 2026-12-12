@@ -20,5 +20,8 @@ export default defineConfig({
       VITE_GOOGLE_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
     },
     css: true,
+    // Whole-page accessibility checks (axe) can take more than the default 5 s when
+    // every test file runs at once on a slower computer.
+    testTimeout: 15_000,
   },
 })

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import ChangePasswordForm from '../features/profile/ChangePasswordForm'
 import EditProfileForm from '../features/profile/EditProfileForm'
 import PhotoEditor from '../features/profile/PhotoEditor'
+import ReminderSettingsForm from '../features/reminders/ReminderSettingsForm'
 import styles from '../features/profile/Profile.module.css'
 import { memberSince } from '../features/profile/profileSchemas'
 import { zoneLabel } from '../features/onboarding/timezones'
@@ -51,6 +52,11 @@ export default function ProfilePage() {
         <h2 id="edit-profile-heading">Edit profile</h2>
         {/* `key` starts the form again with fresh values if the user changes elsewhere. */}
         <EditProfileForm key={user.id} user={user} />
+      </section>
+
+      <section aria-labelledby="reminders-heading" className={styles.section}>
+        <h2 id="reminders-heading">Reminders</h2>
+        <ReminderSettingsForm />
       </section>
 
       <section aria-labelledby="password-heading" className={styles.section}>
