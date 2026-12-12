@@ -20,6 +20,7 @@ import SignupPage from '../pages/SignupPage'
 import SquadPage from '../pages/SquadPage'
 import SquadsPage from '../pages/SquadsPage'
 import TodayPage from '../pages/TodayPage'
+import UnsubscribePage from '../pages/UnsubscribePage'
 import WelcomePage from '../pages/WelcomePage'
 import ProtectedRoute from './ProtectedRoute'
 
@@ -39,6 +40,7 @@ export default function AppRoutes() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         {/* Works logged in or not */}
         <Route path="/invite/:code" element={<InvitePage />} />
+        <Route path="/unsubscribe/:token" element={<UnsubscribePage />} />
         {import.meta.env.DEV && (
           <Route path="/dev/components" element={<ComponentsPreviewPage />} />
         )}

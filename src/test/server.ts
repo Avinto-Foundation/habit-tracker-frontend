@@ -44,7 +44,8 @@ export const emptyToday: Today = {
  * nudges I received (GET /nudges/, none), shown on the Today page, and a ticket
  * for the live updates WebSocket (POST /ws-ticket/), asked for on every page
  * while logged in, and the WebSocket itself (accepted; nothing is sent), and the
- * number on the notifications bell (GET /notifications/unread-count/, 0).
+ * number on the notifications bell (GET /notifications/unread-count/, 0), and my
+ * reminder settings (GET /auth/me/reminders/, on at 20:00), shown on the Profile page.
  */
 export const server = setupServer(
   http.get(apiUrl('/habits/today/'), () => HttpResponse.json(emptyToday)),
@@ -52,6 +53,9 @@ export const server = setupServer(
   http.get(apiUrl('/feed/'), () => HttpResponse.json({ next: null, previous: null, results: [] })),
   http.get(apiUrl('/nudges/'), () => HttpResponse.json([])),
   http.get(apiUrl('/notifications/unread-count/'), () => HttpResponse.json({ count: 0 })),
+  http.get(apiUrl('/auth/me/reminders/'), () =>
+    HttpResponse.json({ enabled: true, time: '20:00' }),
+  ),
   http.post(apiUrl('/ws-ticket/'), () =>
     HttpResponse.json({ ticket: 'test-ticket', expires_at: '2026-12-10T08:00:30Z' }),
   ),

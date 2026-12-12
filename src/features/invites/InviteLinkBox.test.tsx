@@ -50,7 +50,7 @@ describe('InviteLinkBox (Friends page)', () => {
     await userEvent.click(box.getByRole('button', { name: 'Copy link' }))
 
     expect(writeText).toHaveBeenCalledWith(sampleInviteLink.url)
-    expect(box.getByRole('status')).toHaveTextContent('Link copied.')
+    expect(box.getAllByRole('status')[0]).toHaveTextContent('Link copied.')
   })
 
   it('selects the link when copying is not allowed', async () => {
@@ -59,7 +59,7 @@ describe('InviteLinkBox (Friends page)', () => {
 
     await userEvent.click(box.getByRole('button', { name: 'Copy link' }))
 
-    expect(box.getByRole('status')).toHaveTextContent("Couldn't copy the link")
+    expect(box.getAllByRole('status')[0]).toHaveTextContent("Couldn't copy the link")
     expect(box.getByLabelText('Your invite link')).toHaveFocus()
   })
 
@@ -99,7 +99,7 @@ describe('InviteLinkBox (Friends page)', () => {
 
     await waitFor(() => expect(box.getByLabelText('Your invite link')).toHaveValue(fresh.url))
     expect(reset).toBe(true)
-    expect(box.getByRole('status')).toHaveTextContent(
+    expect(box.getAllByRole('status')[0]).toHaveTextContent(
       'New link made. Your old link no longer works.',
     )
   })

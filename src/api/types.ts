@@ -403,6 +403,13 @@ export interface Nudge {
   created_at: string
 }
 
+/** My daily reminder email (GET / PATCH /auth/me/reminders/). */
+export interface ReminderSettings {
+  enabled: boolean
+  /** "HH:MM" in my time zone, on the hour or at :15, :30 or :45. */
+  time: string
+}
+
 /** What a notification is about. */
 export type NotificationType =
   'friend_request' | 'friend_accepted' | 'squad_invite' | 'reaction' | 'nudge'

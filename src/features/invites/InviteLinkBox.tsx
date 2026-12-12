@@ -8,6 +8,7 @@ import Button from '../../components/Button'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import LoadingScreen from '../../components/LoadingScreen'
 import TextField from '../../components/TextField'
+import InviteByEmailForm from './InviteByEmailForm'
 import { APP_NAME } from '../../utils/constants'
 import styles from './Invites.module.css'
 
@@ -29,6 +30,8 @@ function canShare(): boolean {
  *
  * Whoever signs up through the link gets a friend request from me, which they can
  * accept or decline.
+ *
+ * Below it, "Invite by email" emails the link to someone (InviteByEmailForm).
  *
  * Accessibility: the link is a labelled, read-only text box (selected on focus,
  * so it can be copied by hand too); "Link copied" and other results are announced
@@ -133,6 +136,7 @@ export default function InviteLinkBox() {
         <p role="status" className={styles.status}>
           {message}
         </p>
+        <InviteByEmailForm />
       </div>
 
       <ConfirmDialog
