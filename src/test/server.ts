@@ -45,7 +45,9 @@ export const emptyToday: Today = {
  * for the live updates WebSocket (POST /ws-ticket/), asked for on every page
  * while logged in, and the WebSocket itself (accepted; nothing is sent), and the
  * number on the notifications bell (GET /notifications/unread-count/, 0), and my
- * reminder settings (GET /auth/me/reminders/, on at 20:00), shown on the Profile page.
+ * reminder settings (GET /auth/me/reminders/, on at 20:00), shown on the Profile page,
+ * and challenges (none: GET /challenges/mine/ on the Today page and
+ * GET /squads/<id>/challenges/ on squad pages).
  */
 export const server = setupServer(
   http.get(apiUrl('/habits/today/'), () => HttpResponse.json(emptyToday)),
@@ -53,6 +55,8 @@ export const server = setupServer(
   http.get(apiUrl('/feed/'), () => HttpResponse.json({ next: null, previous: null, results: [] })),
   http.get(apiUrl('/nudges/'), () => HttpResponse.json([])),
   http.get(apiUrl('/notifications/unread-count/'), () => HttpResponse.json({ count: 0 })),
+  http.get(apiUrl('/challenges/mine/'), () => HttpResponse.json([])),
+  http.get(apiUrl('/squads/:id/challenges/'), () => HttpResponse.json([])),
   http.get(apiUrl('/auth/me/reminders/'), () =>
     HttpResponse.json({ enabled: true, time: '20:00' }),
   ),

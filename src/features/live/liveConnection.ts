@@ -142,6 +142,7 @@ const EVENT_TYPES: Record<LiveEventType, true> = {
   'notification.created': true,
   'notification.deleted': true,
   'notifications.read': true,
+  'challenge.progress': true,
 }
 
 /** Only the events we know (not "pong", and nothing unexpected). */

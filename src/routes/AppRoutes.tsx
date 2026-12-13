@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import AppLayout from '../components/AppLayout'
+import ChallengePage from '../pages/ChallengePage'
 import ComponentsPreviewPage from '../pages/ComponentsPreviewPage'
 import EditHabitPage from '../pages/EditHabitPage'
 import EditSquadPage from '../pages/EditSquadPage'
@@ -10,6 +11,7 @@ import HabitDetailPage from '../pages/HabitDetailPage'
 import HabitsPage from '../pages/HabitsPage'
 import InvitePage from '../pages/InvitePage'
 import LoginPage from '../pages/LoginPage'
+import NewChallengePage from '../pages/NewChallengePage'
 import NewHabitPage from '../pages/NewHabitPage'
 import NewSquadPage from '../pages/NewSquadPage'
 import NotFoundPage from '../pages/NotFoundPage'
@@ -57,6 +59,8 @@ export default function AppRoutes() {
           <Route path="/squads/new" element={<NewSquadPage />} />
           <Route path="/squads/:id" element={<SquadPage />} />
           <Route path="/squads/:id/edit" element={<EditSquadPage />} />
+          <Route path="/squads/:id/challenges/new" element={<NewChallengePage />} />
+          <Route path="/challenges/:id" element={<ChallengePage />} />
           <Route path="/habits" element={<HabitsPage />} />
           <Route path="/habits/new" element={<NewHabitPage />} />
           <Route path="/habits/:id" element={<HabitDetailPage />} />

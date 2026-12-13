@@ -7,6 +7,7 @@ import type { Today, TodayHabit } from '../api/types'
 import Alert from '../components/Alert'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
+import MyChallenges from '../features/challenges/MyChallenges'
 import ReceivedNudges from '../features/nudges/ReceivedNudges'
 import { formatDay, greeting } from '../features/today/greeting'
 import TodayHabitRow from '../features/today/TodayHabitRow'
@@ -27,7 +28,8 @@ type LoadState =
  * the habit goes back and an error is shown. After saving, today's data is
  * reloaded quietly so streaks and weekly progress are exactly the server's.
  *
- * Nudges from friends and squad mates are shown above the habits (if any).
+ * Nudges from friends and squad mates are shown above the habits (if any), and my
+ * challenges that are on now or coming up below them.
  *
  * Accessibility: progress and the celebration are in a status region, so screen
  * readers announce "4 of 5 done" after each tap; the bar is a labelled progressbar.
@@ -37,6 +39,8 @@ export default function TodayPage() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [saving, setSaving] = useState<ReadonlySet<number>>(new Set())
   const [actionError, setActionError] = useState<string | null>(null)
+  /** Goes up after each saved check-in, so challenge progress is loaded again. */
+  const [checkins, setCheckins] = useState(0)
   /** How many check-ins are being saved right now (see `toggle`). */
   const pending = useRef(0)
   const mounted = useRef(true)
@@ -108,7 +112,10 @@ export default function TodayPage() {
         })
       }
     }
-    if (saved) await load()
+    if (saved) {
+      setCheckins((count) => count + 1)
+      await load()
+    }
   }
 
   const firstName = user?.full_name.split(' ')[0] ?? ''
@@ -139,6 +146,8 @@ export default function TodayPage() {
           onToggle={(entry) => void toggle(entry)}
         />
       )}
+
+      <MyChallenges version={checkins} />
     </section>
   )
 }

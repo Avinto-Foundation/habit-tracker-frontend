@@ -9,6 +9,8 @@ const TEXTS: Record<NotificationType, (name: string) => string> = {
   squad_invite: (name) => `${name} invited you to join Morning runners.`,
   reaction: (name) => `${name} reacted 🔥 to your check-in: Run`,
   nudge: (name) => `${name} nudged you: “Keep going!”`,
+  challenge_created: (name) => `${name} started a challenge in Readers: Read every day`,
+  challenge_ended: () => 'You completed “Read every day”: 14 of 14 days 🎉',
 }
 
 const LINKS: Record<NotificationType, (username: string) => string> = {
@@ -17,9 +19,14 @@ const LINKS: Record<NotificationType, (username: string) => string> = {
   squad_invite: () => '/squads',
   reaction: () => '/feed',
   nudge: () => '/',
+  challenge_created: () => '/challenges/1',
+  challenge_ended: () => '/challenges/1',
 }
 
-/** A notification as the backend sends it (by default: Aarav's friend request, unread). */
+/**
+ * A notification as the backend sends it (by default: Aarav's friend request, unread).
+ * `actor: null` is one from the app itself (a challenge result).
+ */
 export function makeNotification(
   id: number,
   {
@@ -27,14 +34,14 @@ export function makeNotification(
     actor = AARAV,
     read = false,
     minutesAgo = 5,
-  }: { type?: NotificationType; actor?: UserCard; read?: boolean; minutesAgo?: number } = {},
+  }: { type?: NotificationType; actor?: UserCard | null; read?: boolean; minutesAgo?: number } = {},
 ): AppNotification {
   return {
     id,
     type,
     actor,
-    text: TEXTS[type](actor.full_name),
-    link: LINKS[type](actor.username),
+    text: TEXTS[type](actor?.full_name ?? 'HabitSquad'),
+    link: LINKS[type](actor?.username ?? ''),
     read,
     created_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
   }
