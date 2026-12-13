@@ -19,7 +19,7 @@ async function openReminders() {
   renderApp('/profile')
   await screen.findByRole('heading', { level: 1, name: testUser.full_name })
   const region = within(screen.getByRole('region', { name: 'Reminders' }))
-  await region.findByLabelText('Email me a daily reminder')
+  await region.findByLabelText('Remind me every day')
   return region
 }
 
@@ -40,11 +40,11 @@ describe('Reminders on the Profile page', () => {
 
     const region = await openReminders()
 
-    expect(region.getByLabelText('Email me a daily reminder')).toBeChecked()
+    expect(region.getByLabelText('Remind me every day')).toBeChecked()
     const time = region.getByLabelText('Time')
     expect(time).toHaveValue('07:30')
     expect(time).toHaveAccessibleDescription(
-      'In your time zone (Asia / Kathmandu). Only sent if you still have habits to do that day.',
+      'In your time zone (Asia / Kathmandu). By email, and as a notification on devices where you turned them on. Only sent if you still have habits to do that day.',
     )
   })
 
@@ -65,12 +65,12 @@ describe('Reminders on the Profile page', () => {
     const sent = fakeReminders()
     const region = await openReminders()
 
-    await userEvent.click(region.getByLabelText('Email me a daily reminder'))
+    await userEvent.click(region.getByLabelText('Remind me every day'))
     expect(region.getByLabelText('Time')).toBeDisabled()
     await userEvent.click(region.getByRole('button', { name: 'Save reminders' }))
 
     expect(await region.findByRole('alert')).toHaveTextContent(
-      "Saved. You won't get reminder emails.",
+      "Saved. You won't get daily reminders.",
     )
     expect(sent).toEqual([{ enabled: false, time: '20:00' }])
   })
@@ -112,7 +112,7 @@ describe('Unsubscribe page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Reminders turned off' }),
     ).toBeInTheDocument()
-    expect(screen.getByText("You won't get reminder emails any more.")).toBeInTheDocument()
+    expect(screen.getByText("You won't get daily reminders any more.")).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Changed your mind? Turn them back on in your profile' }),
     ).toHaveAttribute('href', '/profile')

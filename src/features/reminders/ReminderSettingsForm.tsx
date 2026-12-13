@@ -17,7 +17,8 @@ type LoadState =
   | { status: 'ready'; saved: ReminderSettings }
 
 /**
- * "Reminders" on the Profile page: a daily email, on or off, at a chosen time
+ * "Reminders" on the Profile page: a daily reminder (email, plus push on devices
+ * with notifications on), on or off, at a chosen time
  * (in the user's own time zone). It's only sent when there are habits left to do.
  *
  * Accessibility: a real checkbox and a native `<select>` (type a number to jump),
@@ -63,7 +64,7 @@ export default function ReminderSettingsForm() {
         ok: true,
         message: saved.enabled
           ? `Saved. We'll remind you at ${timeLabel(saved.time)} if you still have habits to do.`
-          : "Saved. You won't get reminder emails.",
+          : "Saved. You won't get daily reminders.",
       })
     } catch (error) {
       const { fields, message } = parseApiError(error)
@@ -82,7 +83,7 @@ export default function ReminderSettingsForm() {
       {result && <Alert variant={result.ok ? 'success' : 'error'}>{result.message}</Alert>}
 
       <Checkbox
-        label="Email me a daily reminder"
+        label="Remind me every day"
         checked={enabled}
         onChange={(event) => setEnabled(event.target.checked)}
       />
@@ -106,7 +107,8 @@ export default function ReminderSettingsForm() {
           ))}
         </select>
         <p id={`${timeId}-hint`} className={fieldStyles.hint}>
-          In your time zone ({zone}). Only sent if you still have habits to do that day.
+          In your time zone ({zone}). By email, and as a notification on devices where you turned
+          them on. Only sent if you still have habits to do that day.
         </p>
       </div>
 

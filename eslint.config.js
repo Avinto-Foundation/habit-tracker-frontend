@@ -21,6 +21,12 @@ export default defineConfig([
     },
   },
   {
+    // The service worker (plain JavaScript, runs in the browser's worker, not the page).
+    files: ['public/sw.js'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     // Test helpers are never hot-reloaded, so they may mix components and other exports.
     files: ['src/test/**/*.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },

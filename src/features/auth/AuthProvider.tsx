@@ -5,6 +5,7 @@ import { tokenStore } from '../../api/tokens'
 import type { ChangePasswordData, RegisterData, UpdateMeData, User } from '../../api/types'
 import { getBrowserTimezone } from '../../utils/timezone'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext'
+import { forgetPushOnLogout } from '../push/browserPush'
 
 /**
  * Keeps track of who is logged in and shares it with the whole app through
@@ -93,6 +94,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     const refresh = tokenStore.getRefresh()
+    // While still logged in: stop this device getting this person's pushes.
+    await forgetPushOnLogout()
     try {
       if (refresh) await authApi.logout(refresh)
     } catch {

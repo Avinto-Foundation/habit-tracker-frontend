@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import ChangePasswordForm from '../features/profile/ChangePasswordForm'
 import EditProfileForm from '../features/profile/EditProfileForm'
 import PhotoEditor from '../features/profile/PhotoEditor'
+import PushSettings from '../features/push/PushSettings'
 import ReminderSettingsForm from '../features/reminders/ReminderSettingsForm'
 import styles from '../features/profile/Profile.module.css'
 import { memberSince } from '../features/profile/profileSchemas'
@@ -57,6 +58,11 @@ export default function ProfilePage() {
       <section aria-labelledby="reminders-heading" className={styles.section}>
         <h2 id="reminders-heading">Reminders</h2>
         <ReminderSettingsForm />
+      </section>
+
+      <section aria-labelledby="push-heading" className={styles.section}>
+        <h2 id="push-heading">Notifications on this device</h2>
+        <PushSettings />
       </section>
 
       <section aria-labelledby="password-heading" className={styles.section}>
