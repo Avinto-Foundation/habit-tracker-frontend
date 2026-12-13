@@ -403,7 +403,13 @@ export interface Nudge {
   created_at: string
 }
 
-/** My daily reminder email (GET / PATCH /auth/me/reminders/). */
+/** GET /push/public-key/: `enabled` is false when the server has no push keys. */
+export interface PushPublicKey {
+  enabled: boolean
+  public_key: string | null
+}
+
+/** My daily reminder (GET / PATCH /auth/me/reminders/): by email, and pushed to devices with push on. */
 export interface ReminderSettings {
   enabled: boolean
   /** "HH:MM" in my time zone, on the hour or at :15, :30 or :45. */

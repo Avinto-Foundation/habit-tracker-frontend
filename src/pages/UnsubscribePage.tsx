@@ -40,7 +40,7 @@ export default function UnsubscribePage() {
         {state.status === 'done' ? (
           <>
             <h1>Reminders turned off</h1>
-            <p className={styles.explain}>You won't get reminder emails any more.</p>
+            <p className={styles.explain}>You won't get daily reminders any more.</p>
             <Link to="/profile">Changed your mind? Turn them back on in your profile</Link>
           </>
         ) : (
