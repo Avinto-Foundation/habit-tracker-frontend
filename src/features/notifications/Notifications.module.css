@@ -164,3 +164,16 @@
   background: var(--color-primary);
   border-radius: 999px;
 }
+
+/* In place of a photo, for notifications from the app itself (same size as the avatar). */
+.appIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: 50%;
+}

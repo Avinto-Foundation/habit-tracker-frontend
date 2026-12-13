@@ -21,6 +21,7 @@ import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
 import NudgeButton from '../features/nudges/NudgeButton'
 import SharedHabitRow from '../features/people/SharedHabitRow'
+import SquadChallenges from '../features/challenges/SquadChallenges'
 import FeedList from '../features/feed/FeedList'
 import styles from '../features/squads/Squads.module.css'
 import { firstName, membersText } from '../features/squads/squadText'
@@ -44,6 +45,8 @@ const memberRow = (username: string) => `member-${username}`
  * A squad's page (`/squads/:id`): name, icon, description, then every member with
  * the habits they share (streaks, done today), a Nudge button for members who
  * still have something to do today, and pending invites.
+ *
+ * Then the squad's challenges (any member can start one) and its activity.
  *
  * The owner can also invite friends, cancel invites, remove members, edit and
  * delete the squad. Anyone can leave. After every action the squad is loaded again,
@@ -431,6 +434,8 @@ export default function SquadPage() {
           )}
         </section>
       )}
+
+      <SquadChallenges key={squad.id} squadId={squad.id} />
 
       {/* --- Squad activity --- */}
       <section aria-labelledby="activity-heading" className={styles.section}>

@@ -1,4 +1,4 @@
-import { Bell } from 'lucide-react'
+import { Bell, Flame } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cursorFrom } from '../../api/feed'
@@ -216,7 +216,14 @@ export default function NotificationBell() {
                   className={`${styles.item} ${item.read ? '' : styles.unread}`}
                   onClick={() => openItem(item)}
                 >
-                  <Avatar user={item.actor} size={36} />
+                  {item.actor ? (
+                    <Avatar user={item.actor} size={36} />
+                  ) : (
+                    // From the app itself (e.g. a challenge result): the app's flame.
+                    <span className={styles.appIcon} aria-hidden="true">
+                      <Flame size={20} />
+                    </span>
+                  )}
                   <span className={styles.body}>
                     {!item.read && <span className="sr-only">Unread: </span>}
                     <span className={styles.text}>{item.text}</span>{' '}
