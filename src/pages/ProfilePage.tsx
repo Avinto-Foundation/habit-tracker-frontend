@@ -2,6 +2,7 @@ import { CalendarDays, Clock } from 'lucide-react'
 import { Link } from 'react-router'
 import ChangePasswordForm from '../features/profile/ChangePasswordForm'
 import EditProfileForm from '../features/profile/EditProfileForm'
+import GitHubSettings from '../features/github/GitHubSettings'
 import PhotoEditor from '../features/profile/PhotoEditor'
 import PushSettings from '../features/push/PushSettings'
 import ReminderSettingsForm from '../features/reminders/ReminderSettingsForm'
@@ -63,6 +64,11 @@ export default function ProfilePage() {
       <section aria-labelledby="push-heading" className={styles.section}>
         <h2 id="push-heading">Notifications on this device</h2>
         <PushSettings />
+      </section>
+
+      <section aria-labelledby="github-heading" className={styles.section}>
+        <h2 id="github-heading">GitHub</h2>
+        <GitHubSettings />
       </section>
 
       <section aria-labelledby="password-heading" className={styles.section}>

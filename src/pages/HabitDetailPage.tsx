@@ -11,6 +11,7 @@ import Button from '../components/Button'
 import ConfirmDialog from '../components/ConfirmDialog'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
+import HabitGitHubLink from '../features/github/HabitGitHubLink'
 import { addDays, addMonths, localDate, monthOf } from '../features/habits/dates'
 import { scheduleLabel } from '../features/habits/habitOptions'
 import MonthCalendar from '../features/habits/MonthCalendar'
@@ -314,6 +315,15 @@ export default function HabitDetailPage() {
             loading={calendarLoading}
           />
         </section>
+      )}
+
+      {!habit.archived && (
+        <HabitGitHubLink
+          habitId={habit.id}
+          habitName={habit.name}
+          onCheckedIn={refresh}
+          className={styles.section}
+        />
       )}
 
       <section aria-labelledby="manage-heading" className={styles.section}>

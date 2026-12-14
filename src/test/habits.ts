@@ -82,8 +82,20 @@ export function makeStats(overrides: Partial<HabitStats> = {}): HabitStats {
 }
 
 /** A check-in as the backend sends it. */
-export function makeCheckIn(habitId: number, date: string, note = ''): CheckIn {
-  return { id: Number(date.replaceAll('-', '')), habit: habitId, date, note, created_at: '' }
+export function makeCheckIn(
+  habitId: number,
+  date: string,
+  note = '',
+  source: CheckIn['source'] = 'manual',
+): CheckIn {
+  return {
+    id: Number(date.replaceAll('-', '')),
+    habit: habitId,
+    date,
+    note,
+    source,
+    created_at: '',
+  }
 }
 
 /**

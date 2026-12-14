@@ -1,7 +1,7 @@
 import { http, HttpResponse, ws } from 'msw'
 import { setupServer } from 'msw/node'
 import { API_BASE_URL } from '../api/client'
-import type { InviteLink, Today, User } from '../api/types'
+import type { GitHubStatus, InviteLink, Today, User } from '../api/types'
 
 /** Full URL of a backend endpoint, e.g. `apiUrl('/auth/login/')`. */
 export function apiUrl(path: string): string {
@@ -20,6 +20,18 @@ export const sampleInviteLink: InviteLink = {
   code: 'k3J9xQ2mZr8T',
   url: 'http://localhost:5173/invite/k3J9xQ2mZr8T',
   created_at: '2026-12-05T08:00:00Z',
+}
+
+/** GitHub when the server can't connect it (no GitHub app set up). */
+export const githubOff: GitHubStatus = {
+  available: false,
+  connected: false,
+  login: null,
+  profile_url: null,
+  connected_at: null,
+  last_synced_at: null,
+  last_sync_error: '',
+  habits: [],
 }
 
 /** An empty Today page (no habits yet). */
@@ -47,7 +59,8 @@ export const emptyToday: Today = {
  * number on the notifications bell (GET /notifications/unread-count/, 0), and my
  * reminder settings (GET /auth/me/reminders/, on at 20:00), shown on the Profile page,
  * and challenges (none: GET /challenges/mine/ on the Today page and
- * GET /squads/<id>/challenges/ on squad pages).
+ * GET /squads/<id>/challenges/ on squad pages), and GitHub (GET /github/, switched
+ * off), shown on the Profile page and habit pages.
  */
 export const server = setupServer(
   http.get(apiUrl('/habits/today/'), () => HttpResponse.json(emptyToday)),
@@ -60,6 +73,7 @@ export const server = setupServer(
   http.get(apiUrl('/auth/me/reminders/'), () =>
     HttpResponse.json({ enabled: true, time: '20:00' }),
   ),
+  http.get(apiUrl('/github/'), () => HttpResponse.json(githubOff)),
   http.post(apiUrl('/ws-ticket/'), () =>
     HttpResponse.json({ ticket: 'test-ticket', expires_at: '2026-12-10T08:00:30Z' }),
   ),

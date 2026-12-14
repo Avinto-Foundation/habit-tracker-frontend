@@ -7,6 +7,7 @@ import EditSquadPage from '../pages/EditSquadPage'
 import FeedPage from '../pages/FeedPage'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import FriendsPage from '../pages/FriendsPage'
+import GitHubCallbackPage from '../pages/GitHubCallbackPage'
 import HabitDetailPage from '../pages/HabitDetailPage'
 import HabitsPage from '../pages/HabitsPage'
 import InvitePage from '../pages/InvitePage'
@@ -65,6 +66,8 @@ export default function AppRoutes() {
           {/* eSewa sends people back here after paying a pledge. */}
           <Route path="/pledges/:uuid/done" element={<PledgeReturnPage />} />
           <Route path="/pledges/:uuid/failed" element={<PledgeReturnPage />} />
+          {/* GitHub sends people back here after connecting. */}
+          <Route path="/github/callback" element={<GitHubCallbackPage />} />
           <Route path="/habits" element={<HabitsPage />} />
           <Route path="/habits/new" element={<NewHabitPage />} />
           <Route path="/habits/:id" element={<HabitDetailPage />} />
