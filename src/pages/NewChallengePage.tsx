@@ -16,6 +16,7 @@ import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
 import TextField from '../components/TextField'
 import {
+  CAUSES,
   challengeSchema,
   emptyChallengeForm,
   MAX_DAYS,
@@ -30,7 +31,7 @@ import formStyles from '../features/habits/HabitForm.module.css'
 import { useAuth } from '../hooks/useAuth'
 import { APP_NAME } from '../utils/constants'
 
-const FORM_FIELDS = ['name', 'start_date', 'days', 'goal_days', 'habit'] as const
+const FORM_FIELDS = ['name', 'start_date', 'days', 'goal_days', 'habit', 'cause'] as const
 type FormField = (typeof FORM_FIELDS)[number]
 
 type Loaded =
@@ -41,7 +42,7 @@ type Loaded =
 
 /**
  * "New challenge" (`/squads/:id/challenges/new`): name, start date, length, goal and
- * (optionally) which of my habits I join with. Any squad member can start one; the
+ * (optionally) which of my habits I join with, and the cause that gets forfeited pledges. Any squad member can start one; the
  * others get a notification. Saving opens the challenge's page.
  *
  * Accessibility: every field is labelled with a hint; errors appear under the field
@@ -53,6 +54,7 @@ export default function NewChallengePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const habitId = useId()
+  const causeId = useId()
   const today = todayIn(user?.timezone ?? 'UTC')
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' })
   const [formError, setFormError] = useState<string | null>(null)
@@ -201,6 +203,28 @@ export default function NewChallengePage() {
           <p id={`${habitId}-hint`} className={fieldStyles.hint}>
             {errors.habit?.message ??
               'Your progress is the days you tick off this habit during the challenge.'}
+          </p>
+        </div>
+
+        <div className={fieldStyles.field}>
+          <label htmlFor={causeId} className={fieldStyles.label}>
+            Cause
+          </label>
+          <select
+            id={causeId}
+            className={fieldStyles.select}
+            aria-describedby={`${causeId}-hint`}
+            {...register('cause')}
+          >
+            {CAUSES.map((cause) => (
+              <option key={cause.value} value={cause.value}>
+                {cause.label}
+              </option>
+            ))}
+          </select>
+          <p id={`${causeId}-hint`} className={fieldStyles.hint}>
+            People can pledge money on the challenge. Pledges from those who don't complete it go
+            here (test mode: no real money).
           </p>
         </div>
 

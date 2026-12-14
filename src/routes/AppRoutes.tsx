@@ -16,6 +16,7 @@ import NewHabitPage from '../pages/NewHabitPage'
 import NewSquadPage from '../pages/NewSquadPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import PersonProfilePage from '../pages/PersonProfilePage'
+import PledgeReturnPage from '../pages/PledgeReturnPage'
 import ProfilePage from '../pages/ProfilePage'
 import ResetPasswordPage from '../pages/ResetPasswordPage'
 import SignupPage from '../pages/SignupPage'
@@ -61,6 +62,9 @@ export default function AppRoutes() {
           <Route path="/squads/:id/edit" element={<EditSquadPage />} />
           <Route path="/squads/:id/challenges/new" element={<NewChallengePage />} />
           <Route path="/challenges/:id" element={<ChallengePage />} />
+          {/* eSewa sends people back here after paying a pledge. */}
+          <Route path="/pledges/:uuid/done" element={<PledgeReturnPage />} />
+          <Route path="/pledges/:uuid/failed" element={<PledgeReturnPage />} />
           <Route path="/habits" element={<HabitsPage />} />
           <Route path="/habits/new" element={<NewHabitPage />} />
           <Route path="/habits/:id" element={<HabitDetailPage />} />

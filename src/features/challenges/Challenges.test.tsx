@@ -121,7 +121,14 @@ describe('New challenge page', () => {
       '“Read every day” was started. Your squad has been told.',
     )
     expect(sent).toEqual([
-      { name: 'Read every day', start_date: '2026-11-21', days: 14, goal_days: 12, habit: 1 },
+      {
+        name: 'Read every day',
+        start_date: '2026-11-21',
+        days: 14,
+        goal_days: 12,
+        habit: 1,
+        cause: 'education',
+      },
     ])
   })
 

@@ -26,6 +26,9 @@ export function makeChallenge(overrides: Partial<Challenge> = {}): Challenge {
     status: 'active',
     participant_count: 3,
     me: { habit: { id: 1, name: 'Read', icon: '📚' }, progress: 3, completed: null },
+    cause: 'education',
+    cause_label: "Children's education",
+    total_pledged: 0,
     ...overrides,
   }
 }
@@ -40,6 +43,7 @@ export function makeEntry(
     habit: { id: progress + 10, name: 'Run', icon: '🏃' },
     progress,
     completed: null,
+    pledged: null,
     ...overrides,
   }
 }
@@ -56,6 +60,8 @@ export function makeChallengeDetail(overrides: Partial<ChallengeDetail> = {}): C
     can_join: false,
     can_leave: false,
     can_cancel: false,
+    my_pledge: null,
+    can_pledge: false,
     ...overrides,
   }
 }

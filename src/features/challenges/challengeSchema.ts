@@ -1,10 +1,18 @@
 import { z } from 'zod'
-import type { ChallengeInput } from '../../api/types'
+import type { ChallengeCause, ChallengeInput } from '../../api/types'
 import { addDays } from './challengeText'
 
 export const MIN_DAYS = 3
 export const MAX_DAYS = 60
 export const MAX_DAYS_AHEAD = 30
+
+/** Where forfeited pledges go (the backend's fixed list). */
+export const CAUSES: { value: ChallengeCause; label: string }[] = [
+  { value: 'education', label: "Children's education" },
+  { value: 'clean_water', label: 'Clean water' },
+  { value: 'animals', label: 'Animal welfare' },
+  { value: 'trees', label: 'Planting trees' },
+]
 
 const whole = (value: string) => /^\d+$/.test(value.trim())
 
@@ -37,6 +45,7 @@ export function challengeSchema(today: string) {
         ),
       goal_days: z.string(),
       habit: z.string(),
+      cause: z.enum(['education', 'clean_water', 'animals', 'trees']),
     })
     .superRefine((values, context) => {
       const goal = values.goal_days.trim()
@@ -55,7 +64,14 @@ export function challengeSchema(today: string) {
 export type ChallengeFormValues = z.input<ReturnType<typeof challengeSchema>>
 
 export function emptyChallengeForm(today: string): ChallengeFormValues {
-  return { name: '', start_date: addDays(today, 1), days: '14', goal_days: '14', habit: '' }
+  return {
+    name: '',
+    start_date: addDays(today, 1),
+    days: '14',
+    goal_days: '14',
+    habit: '',
+    cause: 'education',
+  }
 }
 
 export function toChallengeInput(values: ChallengeFormValues): ChallengeInput {
@@ -65,5 +81,6 @@ export function toChallengeInput(values: ChallengeFormValues): ChallengeInput {
     days: Number(values.days),
     goal_days: Number(values.goal_days),
     habit: values.habit ? Number(values.habit) : null,
+    cause: values.cause,
   }
 }

@@ -21,6 +21,8 @@ import {
   statusText,
 } from '../features/challenges/challengeText'
 import styles from '../features/challenges/Challenges.module.css'
+import PledgeSection from '../features/pledges/PledgeSection'
+import { rupees } from '../features/pledges/pledgeText'
 import { useAuth } from '../hooks/useAuth'
 import { useLiveEvent } from '../hooks/useLiveEvent'
 import { pageNotice } from '../routes/redirect'
@@ -41,8 +43,8 @@ function ranked(entries: ChallengeEntry[]): ChallengeEntry[] {
 
 /**
  * A challenge's page (`/challenges/:id`): what it is (squad, dates, goal, status),
- * my progress, Join / Leave / Cancel, and the leaderboard, which moves live as
- * people check in.
+ * my progress, Join / Leave / Cancel, pledging money (eSewa, test mode), and the
+ * leaderboard, which moves live as people check in.
  *
  * Accessibility: one `<h1>`; the facts are a description list; the leaderboard is
  * an ordered list (the rank is read out); each bar is a labelled progressbar;
@@ -209,6 +211,14 @@ export default function ChallengePage() {
         </dd>
         <dt>Goal</dt>
         <dd>{goalText(challenge)}</dd>
+        <dt>Cause</dt>
+        <dd>{challenge.cause_label}</dd>
+        <dt>Pledged</dt>
+        <dd>
+          {challenge.total_pledged > 0
+            ? `${rupees(challenge.total_pledged)} at stake (test mode)`
+            : 'Nothing yet'}
+        </dd>
         {challenge.created_by && (
           <>
             <dt>Started by</dt>
@@ -308,6 +318,17 @@ export default function ChallengePage() {
             )}
           </div>
         )}
+
+        <PledgeSection
+          challenge={challenge}
+          onChange={(pledge) =>
+            setLoaded({
+              status: 'ready',
+              challenge: { ...challenge, my_pledge: pledge },
+              id: challengeId,
+            })
+          }
+        />
       </section>
 
       {/* --- Leaderboard --- */}
@@ -340,6 +361,7 @@ export default function ChallengePage() {
                     </p>
                     <p className={styles.meta}>
                       {entry.habit ? `${entry.habit.icon} ${entry.habit.name}` : 'A private habit'}
+                      {entry.pledged !== null && ` · Pledged ${rupees(entry.pledged)}`}
                     </p>
                   </div>
                   {challenge.status !== 'upcoming' && (
