@@ -60,7 +60,7 @@ function fakeCheckInOk(habitId: number, after: Today) {
 const READ_DONE = makeTodayHabit(READ.habit, {
   current_streak: 6,
   done_today: true,
-  checkin: { id: 9, habit: 1, date: '2026-11-20', note: '', created_at: '' },
+  checkin: { id: 9, habit: 1, date: '2026-11-20', note: '', source: 'manual', created_at: '' },
 })
 
 describe('TodayPage', () => {

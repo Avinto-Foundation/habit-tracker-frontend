@@ -1,10 +1,11 @@
-import { Check, Pencil } from 'lucide-react'
+import { Check, GitBranch, Pencil } from 'lucide-react'
 import { useId, useState } from 'react'
 import { parseApiError } from '../../api/errors'
 import type { CheckIn } from '../../api/types'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import fieldStyles from '../../components/Field.module.css'
+import githubStyles from '../github/GitHub.module.css'
 import { formatDayMonth } from './dates'
 import styles from './RecentDay.module.css'
 
@@ -76,6 +77,11 @@ export default function RecentDay({ label, date, checkin, onToggle, onSaveNote }
             {done ? (
               <>
                 <Check size={16} strokeWidth={3} aria-hidden="true" /> Done
+                {checkin.source === 'github' && (
+                  <span className={githubStyles.badge}>
+                    <GitBranch size={14} aria-hidden="true" /> from GitHub
+                  </span>
+                )}
               </>
             ) : (
               'Not done'
