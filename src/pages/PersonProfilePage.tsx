@@ -18,6 +18,8 @@ import Button from '../components/Button'
 import ConfirmDialog from '../components/ConfirmDialog'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
+import BadgeGrid from '../features/badges/BadgeGrid'
+import LevelBar from '../features/badges/LevelBar'
 import styles from '../features/people/PersonProfile.module.css'
 import NudgeButton from '../features/nudges/NudgeButton'
 import SharedHabitRow from '../features/people/SharedHabitRow'
@@ -312,6 +314,21 @@ export default function PersonProfilePage() {
         <h2 id="habits-heading">Habits</h2>
         {habits()}
       </section>
+
+      {profile.achievements && (
+        <section aria-labelledby="badges-heading" className={styles.section}>
+          <h2 id="badges-heading">Points &amp; badges</h2>
+          <LevelBar progress={profile.achievements} />
+          {profile.achievements.badges.length > 0 ? (
+            <BadgeGrid
+              badges={profile.achievements.badges}
+              label={`${profile.full_name}'s badges`}
+            />
+          ) : (
+            <p>No badges yet.</p>
+          )}
+        </section>
+      )}
 
       <ConfirmDialog
         open={confirmUnfriend}

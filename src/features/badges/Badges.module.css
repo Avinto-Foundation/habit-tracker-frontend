@@ -1,0 +1,110 @@
+/* --- Points, levels and badges --- */
+
+.level {
+  margin-bottom: var(--space-4);
+}
+
+.levelTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.levelName {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.levelPoints,
+.hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.bar {
+  height: 12px;
+  overflow: hidden;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary); /* the track is visible at 3:1 */
+  border-radius: 999px;
+}
+
+.barFill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.3s ease-out;
+}
+
+.next {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.badge p {
+  margin: 0;
+}
+
+.icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/* Not earned yet: a grey, see-through icon and a dashed border. The word
+   "Locked" is also written, so it doesn't rely on looks alone. */
+.locked {
+  border-style: dashed;
+}
+
+.locked .icon {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.badgeName {
+  font-weight: 600;
+}
+
+.badgeInfo {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.state {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* "Level 3 · 320 points" on the Today page. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}

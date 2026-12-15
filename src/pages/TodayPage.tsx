@@ -9,6 +9,7 @@ import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
 import MyChallenges from '../features/challenges/MyChallenges'
 import ReceivedNudges from '../features/nudges/ReceivedNudges'
+import LevelChip from '../features/badges/LevelChip'
 import { formatDay, greeting } from '../features/today/greeting'
 import TodayHabitRow from '../features/today/TodayHabitRow'
 import { withDone } from '../features/today/todayState'
@@ -128,6 +129,7 @@ export default function TodayPage() {
         <div>
           {state.status === 'ready' && <p className={styles.date}>{formatDay(state.today.date)}</p>}
           <h1>{hello}</h1>
+          <LevelChip version={checkins} />
         </div>
         <LinkButton to="/habits" variant="secondary">
           Manage habits

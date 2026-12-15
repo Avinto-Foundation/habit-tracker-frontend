@@ -11,6 +11,7 @@ const TEXTS: Record<NotificationType, (name: string) => string> = {
   nudge: (name) => `${name} nudged you: “Keep going!”`,
   challenge_created: (name) => `${name} started a challenge in Readers: Read every day`,
   challenge_ended: () => 'You completed “Read every day”: 14 of 14 days 🎉',
+  badge_earned: () => 'You earned the 🔥 On fire badge!',
 }
 
 const LINKS: Record<NotificationType, (username: string) => string> = {
@@ -21,6 +22,7 @@ const LINKS: Record<NotificationType, (username: string) => string> = {
   nudge: () => '/',
   challenge_created: () => '/challenges/1',
   challenge_ended: () => '/challenges/1',
+  badge_earned: () => '/profile',
 }
 
 /**
