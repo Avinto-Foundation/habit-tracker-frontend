@@ -1,6 +1,7 @@
 import { CalendarDays, Clock } from 'lucide-react'
 import { Link } from 'react-router'
 import ChangePasswordForm from '../features/profile/ChangePasswordForm'
+import MyBadges from '../features/badges/MyBadges'
 import EditProfileForm from '../features/profile/EditProfileForm'
 import GitHubSettings from '../features/github/GitHubSettings'
 import PhotoEditor from '../features/profile/PhotoEditor'
@@ -49,6 +50,11 @@ export default function ProfilePage() {
           </Link>
         </div>
       </div>
+
+      <section aria-labelledby="badges-heading" className={styles.section}>
+        <h2 id="badges-heading">Points &amp; badges</h2>
+        <MyBadges />
+      </section>
 
       <section aria-labelledby="edit-profile-heading" className={styles.section}>
         <h2 id="edit-profile-heading">Edit profile</h2>

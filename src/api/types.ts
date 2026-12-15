@@ -258,6 +258,8 @@ export interface Profile extends UserCard {
   nudged_today: boolean
   /** Show the Nudge button (friend or squad mate, not nudged yet, something left to do today). */
   can_nudge: boolean
+  /** Points, level and earned badges; null when you aren't friends or squad mates. */
+  achievements: Achievements | null
 }
 
 /** Your role in a squad. */
@@ -430,6 +432,7 @@ export type NotificationType =
   | 'nudge'
   | 'challenge_created'
   | 'challenge_ended'
+  | 'badge_earned'
 
 /**
  * Something that happened to me (GET /notifications/). Called `AppNotification`
@@ -438,7 +441,7 @@ export type NotificationType =
 export interface AppNotification {
   id: number
   type: NotificationType
-  /** Who did it; null when it comes from the app itself (a challenge result). */
+  /** Who did it; null when it comes from the app itself (a challenge result, a badge). */
   actor: UserCard | null
   /** Ready to show, e.g. "Aarav Shrestha reacted 🔥 to your check-in: Run". */
   text: string
@@ -634,4 +637,57 @@ export interface GitHubSyncResult {
 export interface GitHubHabitLink {
   habit: number
   repo: string
+}
+
+// --- Points, levels and badges -------------------------------------------------------
+
+export type BadgeKey =
+  | 'first_step'
+  | 'on_fire'
+  | 'unstoppable'
+  | 'century'
+  | 'week_warrior'
+  | 'habit_builder'
+  | 'friendly'
+  | 'squad_up'
+  | 'cheerleader'
+  | 'challenger'
+  | 'coder'
+
+/** Points and level: 10 points per check-in, 50 per completed challenge. */
+export interface LevelProgress {
+  points: number
+  /** 1 to 10. */
+  level: number
+  /** Points where this level started. */
+  level_points: number
+  /** Points needed for the next level; null at the top level. */
+  next_level_points: number | null
+}
+
+/** A badge someone earned. */
+export interface EarnedBadge {
+  key: BadgeKey
+  name: string
+  /** One emoji, e.g. "🔥". */
+  icon: string
+  /** How to earn it. */
+  description: string
+  earned_at: string
+}
+
+/** A badge in my list: earned or not yet. */
+export interface Badge extends Omit<EarnedBadge, 'earned_at'> {
+  earned: boolean
+  earned_at: string | null
+}
+
+/** GET /badges/: my points, level and every badge, in a fixed order. */
+export interface MyBadges extends LevelProgress {
+  badges: Badge[]
+}
+
+/** On a profile: points, level and the earned badges (oldest first). */
+export interface Achievements extends LevelProgress {
+  badges: EarnedBadge[]
 }

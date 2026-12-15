@@ -1,7 +1,7 @@
 import { http, HttpResponse, ws } from 'msw'
 import { setupServer } from 'msw/node'
 import { API_BASE_URL } from '../api/client'
-import type { GitHubStatus, InviteLink, Today, User } from '../api/types'
+import type { GitHubStatus, InviteLink, MyBadges, Today, User } from '../api/types'
 
 /** Full URL of a backend endpoint, e.g. `apiUrl('/auth/login/')`. */
 export function apiUrl(path: string): string {
@@ -34,6 +34,15 @@ export const githubOff: GitHubStatus = {
   habits: [],
 }
 
+/** A new user's points and badges (GET /badges/): nothing earned yet. */
+export const noBadges: MyBadges = {
+  points: 0,
+  level: 1,
+  level_points: 0,
+  next_level_points: 100,
+  badges: [],
+}
+
 /** An empty Today page (no habits yet). */
 export const emptyToday: Today = {
   date: '2026-11-20',
@@ -60,7 +69,8 @@ export const emptyToday: Today = {
  * reminder settings (GET /auth/me/reminders/, on at 20:00), shown on the Profile page,
  * and challenges (none: GET /challenges/mine/ on the Today page and
  * GET /squads/<id>/challenges/ on squad pages), and GitHub (GET /github/, switched
- * off), shown on the Profile page and habit pages.
+ * off), shown on the Profile page and habit pages, and my points and badges
+ * (GET /badges/, level 1, none listed), shown on the Today and Profile pages.
  */
 export const server = setupServer(
   http.get(apiUrl('/habits/today/'), () => HttpResponse.json(emptyToday)),
@@ -74,6 +84,7 @@ export const server = setupServer(
     HttpResponse.json({ enabled: true, time: '20:00' }),
   ),
   http.get(apiUrl('/github/'), () => HttpResponse.json(githubOff)),
+  http.get(apiUrl('/badges/'), () => HttpResponse.json(noBadges)),
   http.post(apiUrl('/ws-ticket/'), () =>
     HttpResponse.json({ ticket: 'test-ticket', expires_at: '2026-12-10T08:00:30Z' }),
   ),
