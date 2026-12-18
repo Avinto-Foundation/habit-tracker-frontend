@@ -22,6 +22,7 @@ import BadgeGrid from '../features/badges/BadgeGrid'
 import LevelBar from '../features/badges/LevelBar'
 import styles from '../features/people/PersonProfile.module.css'
 import NudgeButton from '../features/nudges/NudgeButton'
+import ReportButton from '../features/reports/ReportButton'
 import SharedHabitRow from '../features/people/SharedHabitRow'
 import { memberSince } from '../features/profile/profileSchemas'
 import { pageNotice } from '../routes/redirect'
@@ -304,6 +305,16 @@ export default function PersonProfilePage() {
                 person={profile}
                 canNudge={profile.can_nudge}
                 nudgedToday={profile.nudged_today}
+              />
+            </div>
+          )}
+          {profile.friendship_status !== 'self' && (
+            <div className={styles.report}>
+              <ReportButton
+                key={profile.username}
+                target={{ username: profile.username }}
+                label={`Report ${profile.full_name}`}
+                title={`Report ${profile.full_name}?`}
               />
             </div>
           )}

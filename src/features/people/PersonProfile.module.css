@@ -188,6 +188,10 @@
 }
 
 /* The Nudge button, under the friendship buttons. */
+.report {
+  margin-top: var(--space-2);
+}
+
 .nudge {
   margin-top: var(--space-3);
 }

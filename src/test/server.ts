@@ -101,4 +101,5 @@ export const testUser: User = {
   bio: '',
   avatar: null,
   date_joined: '2026-11-18T08:00:00Z',
+  role: 'member',
 }
