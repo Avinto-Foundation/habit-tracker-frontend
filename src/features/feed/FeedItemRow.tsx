@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { FeedItem } from '../../api/types'
 import Avatar from '../../components/Avatar'
+import ReportButton from '../reports/ReportButton'
 import { fullDateTime, streakPhrase, timeAgo } from './feedText'
 import styles from './Feed.module.css'
 import ReactionBar from './ReactionBar'
@@ -16,7 +17,7 @@ export interface FeedItemRowProps {
 /**
  * One check-in in the feed: "Aarav Shrestha checked in 🏃 Run · 5 min ago", then
  * the streak ("🔥 12-day streak") or a milestone ("🎉 7-day streak!", highlighted),
- * then the reactions (see ReactionBar).
+ * then the reactions (see ReactionBar). Other people's items can be reported.
  *
  * Accessibility: reads as plain sentences; emojis are decoration (hidden from
  * screen readers) because the words already say it; the time is a `<time>` with
@@ -71,6 +72,15 @@ export default function FeedItemRow({ item, mine, id }: FeedItemRowProps) {
           )
         )}
         <ReactionBar item={item} mine={mine} />
+        {!mine && (
+          <div className={styles.report}>
+            <ReportButton
+              target={{ feed_item: item.id }}
+              label={`Report ${user.full_name}'s check-in: ${habit.name}`}
+              title="Report this check-in?"
+            />
+          </div>
+        )}
       </div>
     </li>
   )

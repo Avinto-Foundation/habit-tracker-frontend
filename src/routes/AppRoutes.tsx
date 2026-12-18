@@ -1,5 +1,9 @@
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import AppLayout from '../components/AppLayout'
+import AdminLayout from '../features/admin/AdminLayout'
+import ReportsPanel from '../features/admin/ReportsPanel'
+import StatsPanel from '../features/admin/StatsPanel'
+import UsersPanel from '../features/admin/UsersPanel'
 import ChallengePage from '../pages/ChallengePage'
 import ComponentsPreviewPage from '../pages/ComponentsPreviewPage'
 import EditHabitPage from '../pages/EditHabitPage'
@@ -26,6 +30,7 @@ import SquadsPage from '../pages/SquadsPage'
 import TodayPage from '../pages/TodayPage'
 import UnsubscribePage from '../pages/UnsubscribePage'
 import WelcomePage from '../pages/WelcomePage'
+import AdminRoute from './AdminRoute'
 import ProtectedRoute from './ProtectedRoute'
 
 /**
@@ -72,6 +77,17 @@ export default function AppRoutes() {
           <Route path="/habits/new" element={<NewHabitPage />} />
           <Route path="/habits/:id" element={<HabitDetailPage />} />
           <Route path="/habits/:id/edit" element={<EditHabitPage />} />
+          {/* The admin area: moderators and admins (stats: admins only). */}
+          <Route element={<AdminRoute role="moderator" />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Navigate to="/admin/reports" replace />} />
+              <Route path="reports" element={<ReportsPanel />} />
+              <Route path="users" element={<UsersPanel />} />
+              <Route element={<AdminRoute role="admin" />}>
+                <Route path="stats" element={<StatsPanel />} />
+              </Route>
+            </Route>
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

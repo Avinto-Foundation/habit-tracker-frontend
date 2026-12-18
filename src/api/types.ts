@@ -14,7 +14,12 @@ export interface User {
   avatar: string | null
   /** When the account was created (ISO date-time). */
   date_joined: string
+  /** Access to the admin area: moderators and admins (superusers are admins). */
+  role: Role
 }
+
+/** Each role can do everything the one before it can. */
+export type Role = 'member' | 'moderator' | 'admin'
 
 /** Body for POST /auth/register/. */
 export interface RegisterData {
@@ -690,4 +695,89 @@ export interface MyBadges extends LevelProgress {
 /** On a profile: points, level and the earned badges (oldest first). */
 export interface Achievements extends LevelProgress {
   badges: EarnedBadge[]
+}
+
+// --- Reports and the admin area ---------------------------------------------------
+
+export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'other'
+export type ReportStatus = 'open' | 'resolved' | 'dismissed'
+export type ReportAction = 'dismiss' | 'remove_content' | 'deactivate_user'
+
+/** Body for POST /reports/: a person (`username`) or a feed item (`feed_item`). */
+export type NewReport = { reason: ReportReason; note?: string } & (
+  { username: string } | { feed_item: number }
+)
+
+/** What POST /reports/ sends back. */
+export interface MyReport {
+  id: number
+  reason: ReportReason
+  status: ReportStatus
+  created_at: string
+}
+
+/** A person as moderators see them. */
+export interface StaffUserCard {
+  id: number
+  username: string
+  full_name: string
+  avatar: string | null
+  role: Role
+  /** False = deactivated. */
+  is_active: boolean
+}
+
+/** A row in GET /admin/users/. */
+export interface StaffUser extends StaffUserCard {
+  email: string
+  date_joined: string
+  last_login: string | null
+  habit_count: number
+  /** Open reports about this person. */
+  open_report_count: number
+}
+
+/** A report in GET /admin/reports/. */
+export interface AdminReport {
+  id: number
+  reason: ReportReason
+  /** e.g. "Harassment or bullying". */
+  reason_label: string
+  note: string
+  status: ReportStatus
+  /** Empty string while open. */
+  action: ReportAction | ''
+  reporter: UserCard
+  reported_user: StaffUserCard
+  /** The reported feed item, or null for a report about the person. */
+  feed_item: { id: number | null; text: string; exists: boolean } | null
+  created_at: string
+  handled_by: UserCard | null
+  handled_at: string | null
+  resolution_note: string
+}
+
+/** A page of a numbered list (GET /admin/reports/, /admin/users/). */
+export interface NumberedPage<T> {
+  count: number
+  next: string | null
+  previous: string | null
+  results: T[]
+}
+
+/** GET /admin/stats/. */
+export interface AdminStats {
+  users: {
+    total: number
+    active: number
+    active_last_7_days: number
+    new_last_7_days: number
+    deactivated: number
+  }
+  checkins: { last_24_hours: number; last_7_days: number; total: number }
+  squads: number
+  challenges: { active: number; total: number }
+  open_reports: number
+  /** Count and rupees (test mode) for each pledge status. */
+  pledges: Record<PledgeStatus, { count: number; amount: number }>
 }

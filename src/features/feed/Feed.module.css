@@ -114,6 +114,11 @@
   gap: var(--space-3);
 }
 
+/* Reporting someone else's check-in. */
+.report {
+  margin-top: var(--space-1);
+}
+
 /* --- Reactions --- */
 
 .reactions {
