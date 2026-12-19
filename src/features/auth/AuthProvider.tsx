@@ -116,6 +116,12 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     return updated
   }, [])
 
+  const refreshUser = useCallback(async () => {
+    const me = await authApi.getMe()
+    setUser(me)
+    return me
+  }, [])
+
   const changePassword = useCallback(async (data: ChangePasswordData) => {
     const rememberMe = tokenStore.isRemembered()
     const tokens = await authApi.changePassword(data, rememberMe)
@@ -133,8 +139,20 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       updateUser,
       setAvatar,
       changePassword,
+      refreshUser,
     }),
-    [user, status, login, register, loginWithGoogle, logout, updateUser, setAvatar, changePassword],
+    [
+      user,
+      status,
+      login,
+      register,
+      loginWithGoogle,
+      logout,
+      updateUser,
+      setAvatar,
+      changePassword,
+      refreshUser,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

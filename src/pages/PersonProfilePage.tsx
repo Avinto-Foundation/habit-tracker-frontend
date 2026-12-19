@@ -22,6 +22,7 @@ import BadgeGrid from '../features/badges/BadgeGrid'
 import LevelBar from '../features/badges/LevelBar'
 import styles from '../features/people/PersonProfile.module.css'
 import NudgeButton from '../features/nudges/NudgeButton'
+import PremiumBadge from '../features/premium/PremiumBadge'
 import ReportButton from '../features/reports/ReportButton'
 import SharedHabitRow from '../features/people/SharedHabitRow'
 import { memberSince } from '../features/profile/profileSchemas'
@@ -283,7 +284,9 @@ export default function PersonProfilePage() {
         <Avatar user={profile} size={96} />
         <div className={styles.summary}>
           <h1 className={styles.name}>{profile.full_name}</h1>
-          <p className={styles.username}>@{profile.username}</p>
+          <p className={styles.username}>
+            @{profile.username} {profile.is_premium && <PremiumBadge />}
+          </p>
           {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
           <p className={styles.joined}>
             <CalendarDays size={16} aria-hidden="true" />

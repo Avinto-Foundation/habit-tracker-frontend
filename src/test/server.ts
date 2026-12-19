@@ -1,7 +1,7 @@
 import { http, HttpResponse, ws } from 'msw'
 import { setupServer } from 'msw/node'
 import { API_BASE_URL } from '../api/client'
-import type { GitHubStatus, InviteLink, MyBadges, Today, User } from '../api/types'
+import type { GitHubStatus, InviteLink, MyBadges, PremiumStatus, Today, User } from '../api/types'
 
 /** Full URL of a backend endpoint, e.g. `apiUrl('/auth/login/')`. */
 export function apiUrl(path: string): string {
@@ -32,6 +32,18 @@ export const githubOff: GitHubStatus = {
   last_synced_at: null,
   last_sync_error: '',
   habits: [],
+}
+
+/** GET /premium/ by default: the free plan, nothing used yet. */
+export const freePlan: PremiumStatus = {
+  is_premium: false,
+  premium_until: null,
+  limits: { habits: { used: 0, limit: 5 }, squads: { used: 0, limit: 2 } },
+  free_limits: { habits: 5, squads: 2 },
+  plans: [
+    { key: 'monthly', name: 'Monthly', amount: 150, days: 30 },
+    { key: 'yearly', name: 'Yearly', amount: 1500, days: 365 },
+  ],
 }
 
 /** A new user's points and badges (GET /badges/): nothing earned yet. */
@@ -85,6 +97,8 @@ export const server = setupServer(
   ),
   http.get(apiUrl('/github/'), () => HttpResponse.json(githubOff)),
   http.get(apiUrl('/badges/'), () => HttpResponse.json(noBadges)),
+  // The Profile page shows my plan: free by default.
+  http.get(apiUrl('/premium/'), () => HttpResponse.json(freePlan)),
   http.post(apiUrl('/ws-ticket/'), () =>
     HttpResponse.json({ ticket: 'test-ticket', expires_at: '2026-12-10T08:00:30Z' }),
   ),
@@ -102,4 +116,6 @@ export const testUser: User = {
   avatar: null,
   date_joined: '2026-11-18T08:00:00Z',
   role: 'member',
+  is_premium: false,
+  premium_until: null,
 }

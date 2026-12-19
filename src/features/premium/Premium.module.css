@@ -1,0 +1,122 @@
+.page {
+  max-width: 720px;
+}
+
+.intro {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-muted);
+}
+
+/* The "⭐ Premium" pill next to a name. */
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: #92400e; /* amber 800: 6.4:1 on the background below */
+  background: #fef3c7;
+  border: 1px solid #92400e;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status {
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.status p {
+  margin: 0;
+}
+
+.status .usage {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.compare {
+  width: 100%;
+  margin-bottom: var(--space-8);
+  border-collapse: collapse;
+  background: var(--color-surface);
+}
+
+.compare caption {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+  text-align: left;
+}
+
+.compare th,
+.compare td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  border: 1px solid var(--color-border);
+}
+
+.compare thead th {
+  background: var(--color-background);
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.planCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.planCard h3 {
+  margin: 0;
+}
+
+.price {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.price span {
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.save {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* "Your plan" on the Profile page. */
+.plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.plan p {
+  margin: 0;
+}

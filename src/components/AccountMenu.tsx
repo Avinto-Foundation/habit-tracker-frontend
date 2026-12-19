@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut, ShieldCheck, UserRound } from 'lucide-react'
+import { ChevronDown, LogOut, ShieldCheck, Star, UserRound } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { User } from '../api/types'
@@ -13,8 +13,8 @@ export interface AccountMenuProps {
 
 /**
  * The account button in the header (photo or initials + first name) that opens a
- * small panel with the user's name and email, "Your profile", "Admin area"
- * (moderators and admins only) and "Log out".
+ * small panel with the user's name and email, "Your profile", "Go Premium" (or
+ * "Premium"), "Admin area" (moderators and admins only) and "Log out".
  *
  * Accessibility (disclosure pattern): the button says whether the panel is open
  * (`aria-expanded`); Esc closes it and puts focus back on the button; clicking
@@ -83,6 +83,10 @@ export default function AccountMenu({ user, onLogout }: AccountMenuProps) {
         <Link to="/profile" className={styles.item}>
           <UserRound size={18} aria-hidden="true" />
           Your profile
+        </Link>
+        <Link to="/premium" className={styles.item}>
+          <Star size={18} aria-hidden="true" />
+          {user.is_premium ? 'Premium' : 'Go Premium'}
         </Link>
         {hasRole(user, 'moderator') && (
           <Link to="/admin" className={styles.item}>

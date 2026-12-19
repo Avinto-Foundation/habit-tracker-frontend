@@ -112,6 +112,7 @@ export function makeProfile(user: UserCard = AARAV, overrides: Partial<Profile> 
     nudged_today: false,
     can_nudge: false,
     achievements: null,
+    is_premium: false,
     ...overrides,
   }
 }
