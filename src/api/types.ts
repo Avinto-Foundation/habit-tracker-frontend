@@ -16,6 +16,10 @@ export interface User {
   date_joined: string
   /** Access to the admin area: moderators and admins (superusers are admins). */
   role: Role
+  /** Premium right now (paid with eSewa, test mode). */
+  is_premium: boolean
+  /** When Premium ends (or ended); null if never bought. */
+  premium_until: string | null
 }
 
 /** Each role can do everything the one before it can. */
@@ -265,6 +269,8 @@ export interface Profile extends UserCard {
   can_nudge: boolean
   /** Points, level and earned badges; null when you aren't friends or squad mates. */
   achievements: Achievements | null
+  /** Shown as a ⭐ Premium badge. */
+  is_premium: boolean
 }
 
 /** Your role in a squad. */
@@ -438,6 +444,7 @@ export type NotificationType =
   | 'challenge_created'
   | 'challenge_ended'
   | 'badge_earned'
+  | 'premium_started'
 
 /**
  * Something that happened to me (GET /notifications/). Called `AppNotification`
@@ -780,4 +787,57 @@ export interface AdminStats {
   open_reports: number
   /** Count and rupees (test mode) for each pledge status. */
   pledges: Record<PledgeStatus, { count: number; amount: number }>
+}
+
+// --- Premium ------------------------------------------------------------------------
+
+export type PremiumPlanKey = 'monthly' | 'yearly'
+
+export interface PremiumPlan {
+  key: PremiumPlanKey
+  name: string
+  /** Whole rupees (eSewa test mode). */
+  amount: number
+  days: number
+}
+
+/** What I use; `limit` is null with Premium (no limit). */
+export interface Usage {
+  used: number
+  limit: number | null
+}
+
+/** GET /premium/ */
+export interface PremiumStatus {
+  is_premium: boolean
+  premium_until: string | null
+  limits: { habits: Usage; squads: Usage }
+  free_limits: { habits: number; squads: number }
+  plans: PremiumPlan[]
+}
+
+export interface PremiumPayment {
+  plan: PremiumPlanKey
+  amount: number
+  days: number
+  status: 'pending' | 'paid' | 'failed'
+  status_label: string
+  transaction_uuid: string
+  created_at: string
+  paid_at: string | null
+  /** The end date this payment gave (when paid). */
+  premium_until: string | null
+}
+
+/** POST /premium/buy/: the pending payment and the form to send to eSewa. */
+export interface PremiumStart {
+  payment: PremiumPayment
+  esewa: { url: string; fields: Record<string, string> }
+}
+
+/** POST /premium/esewa/verify/ */
+export interface PremiumVerified {
+  payment: PremiumPayment
+  is_premium: boolean
+  premium_until: string | null
 }

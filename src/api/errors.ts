@@ -58,3 +58,13 @@ export function parseApiError(error: unknown): ApiError {
   if (!message && Object.keys(fields).length === 0) message = MESSAGES.unknown
   return { fields, message }
 }
+
+/**
+ * True when the server said a free-plan limit was reached (403 with
+ * `code: "premium_required"`), so the app can offer Premium.
+ */
+export function isPremiumRequired(error: unknown): boolean {
+  if (!isAxiosError(error) || error.response?.status !== 403) return false
+  const data = error.response.data as { code?: unknown } | null
+  return data?.code === 'premium_required'
+}

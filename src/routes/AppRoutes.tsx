@@ -22,6 +22,8 @@ import NewSquadPage from '../pages/NewSquadPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import PersonProfilePage from '../pages/PersonProfilePage'
 import PledgeReturnPage from '../pages/PledgeReturnPage'
+import PremiumPage from '../pages/PremiumPage'
+import PremiumReturnPage from '../pages/PremiumReturnPage'
 import ProfilePage from '../pages/ProfilePage'
 import ResetPasswordPage from '../pages/ResetPasswordPage'
 import SignupPage from '../pages/SignupPage'
@@ -71,6 +73,10 @@ export default function AppRoutes() {
           {/* eSewa sends people back here after paying a pledge. */}
           <Route path="/pledges/:uuid/done" element={<PledgeReturnPage />} />
           <Route path="/pledges/:uuid/failed" element={<PledgeReturnPage />} />
+          <Route path="/premium" element={<PremiumPage />} />
+          {/* eSewa sends people back here after paying for Premium. */}
+          <Route path="/premium/:uuid/done" element={<PremiumReturnPage />} />
+          <Route path="/premium/:uuid/failed" element={<PremiumReturnPage />} />
           {/* GitHub sends people back here after connecting. */}
           <Route path="/github/callback" element={<GitHubCallbackPage />} />
           <Route path="/habits" element={<HabitsPage />} />

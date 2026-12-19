@@ -3,7 +3,7 @@ import { ArrowLeft, Flame } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { checkIn, listCheckIns, undoCheckIn, updateCheckInNote } from '../api/checkins'
-import { parseApiError } from '../api/errors'
+import { isPremiumRequired, parseApiError } from '../api/errors'
 import { deleteHabit, getHabit, getHabitStats, updateHabit } from '../api/habits'
 import type { CheckIn, Habit, HabitStats } from '../api/types'
 import Alert from '../components/Alert'
@@ -17,6 +17,7 @@ import { scheduleLabel } from '../features/habits/habitOptions'
 import MonthCalendar from '../features/habits/MonthCalendar'
 import RecentDay from '../features/habits/RecentDay'
 import { streakText } from '../features/today/greeting'
+import PremiumLimitAlert from '../features/premium/PremiumLimitAlert'
 import { useAuth } from '../hooks/useAuth'
 import { pageNotice } from '../routes/redirect'
 import { APP_NAME } from '../utils/constants'
@@ -62,6 +63,8 @@ export default function HabitDetailPage() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [notice, setNotice] = useState<string | null>(pageNotice(location.state))
   const [error, setError] = useState<string | null>(null)
+  // Unarchiving hit the free plan's limit: shown with a link to Premium.
+  const [limitError, setLimitError] = useState<string | null>(null)
   const [calendarLoading, setCalendarLoading] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -166,6 +169,7 @@ export default function HabitDetailPage() {
   async function setArchived(archived: boolean) {
     setArchiving(true)
     setError(null)
+    setLimitError(null)
     setNotice(null)
     try {
       const saved = await updateHabit(habitId, { archived })
@@ -178,7 +182,9 @@ export default function HabitDetailPage() {
       setState((s) => (s.status === 'ready' ? { ...s, habit: saved } : s))
       setNotice(`“${saved.name}” is active again.`)
     } catch (err) {
-      setError(parseApiError(err).message)
+      const { message } = parseApiError(err)
+      if (isPremiumRequired(err)) setLimitError(message)
+      else setError(message)
     } finally {
       setArchiving(false)
     }
@@ -228,6 +234,7 @@ export default function HabitDetailPage() {
 
       {notice && <Alert variant="success">{notice}</Alert>}
       {error && <Alert>{error}</Alert>}
+      {limitError && <PremiumLimitAlert message={limitError} />}
 
       {habit.archived && (
         <div className={styles.archived}>

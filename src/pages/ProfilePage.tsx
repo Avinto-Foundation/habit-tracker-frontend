@@ -4,6 +4,8 @@ import ChangePasswordForm from '../features/profile/ChangePasswordForm'
 import MyBadges from '../features/badges/MyBadges'
 import EditProfileForm from '../features/profile/EditProfileForm'
 import GitHubSettings from '../features/github/GitHubSettings'
+import PremiumBadge from '../features/premium/PremiumBadge'
+import YourPlan from '../features/premium/YourPlan'
 import PhotoEditor from '../features/profile/PhotoEditor'
 import PushSettings from '../features/push/PushSettings'
 import ReminderSettingsForm from '../features/reminders/ReminderSettingsForm'
@@ -32,7 +34,9 @@ export default function ProfilePage() {
         <PhotoEditor />
         <div className={styles.summary}>
           <h1 className={styles.name}>{user.full_name}</h1>
-          <p className={styles.username}>@{user.username}</p>
+          <p className={styles.username}>
+            @{user.username} {user.is_premium && <PremiumBadge />}
+          </p>
           {user.bio && <p className={styles.bio}>{user.bio}</p>}
           <ul className={styles.facts}>
             <li>
@@ -50,6 +54,11 @@ export default function ProfilePage() {
           </Link>
         </div>
       </div>
+
+      <section aria-labelledby="plan-heading" className={styles.section}>
+        <h2 id="plan-heading">Your plan</h2>
+        <YourPlan />
+      </section>
 
       <section aria-labelledby="badges-heading" className={styles.section}>
         <h2 id="badges-heading">Points &amp; badges</h2>

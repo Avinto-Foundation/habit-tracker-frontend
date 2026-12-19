@@ -2,9 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { parseApiError } from '../../api/errors'
+import { isPremiumRequired, parseApiError } from '../../api/errors'
 import type { HabitInput } from '../../api/types'
 import Alert from '../../components/Alert'
+import PremiumLimitAlert from '../premium/PremiumLimitAlert'
 import Button from '../../components/Button'
 import LinkButton from '../../components/LinkButton'
 import TextField from '../../components/TextField'
@@ -84,6 +85,8 @@ export default function HabitForm({
   cancelTo,
 }: HabitFormProps) {
   const [formError, setFormError] = useState<string | null>(null)
+  // The free plan's limit was reached: the message gets a link to Premium.
+  const [needsPremium, setNeedsPremium] = useState(false)
 
   const {
     register,
@@ -102,10 +105,12 @@ export default function HabitForm({
 
   const submit = handleSubmit(async (values) => {
     setFormError(null)
+    setNeedsPremium(false)
     try {
       await onSubmit(toHabitInput(values))
     } catch (error) {
       const { fields, message } = parseApiError(error)
+      setNeedsPremium(isPremiumRequired(error))
       const fieldErrors = Object.entries(fields).filter(([name]) =>
         FORM_FIELDS.includes(name as FormField),
       )
@@ -121,7 +126,8 @@ export default function HabitForm({
 
   return (
     <form onSubmit={submit} noValidate className={styles.form}>
-      {formError && <Alert>{formError}</Alert>}
+      {formError &&
+        (needsPremium ? <PremiumLimitAlert message={formError} /> : <Alert>{formError}</Alert>)}
 
       <TextField
         label="Name"

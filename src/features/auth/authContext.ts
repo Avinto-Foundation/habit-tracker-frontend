@@ -37,6 +37,8 @@ export interface AuthContextValue {
    * the new tokens (saved the same way as before, "Remember me" or not).
    */
   changePassword: (data: ChangePasswordData) => Promise<void>
+  /** Load the user again from the server (e.g. after buying Premium). */
+  refreshUser: () => Promise<User>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)
