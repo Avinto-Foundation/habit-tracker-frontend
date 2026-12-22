@@ -149,3 +149,11 @@
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* "Times a day" and its unit side by side when there's room. */
+.goalRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}

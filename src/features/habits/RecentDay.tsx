@@ -1,11 +1,12 @@
-import { Check, GitBranch, Pencil } from 'lucide-react'
+import { Check, GitBranch, Minus, Pencil, Plus } from 'lucide-react'
 import { useId, useState } from 'react'
 import { parseApiError } from '../../api/errors'
-import type { CheckIn } from '../../api/types'
+import type { CheckIn, Habit } from '../../api/types'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import fieldStyles from '../../components/Field.module.css'
 import githubStyles from '../github/GitHub.module.css'
+import { progressText } from './dailyGoal'
 import { formatDayMonth } from './dates'
 import styles from './RecentDay.module.css'
 
@@ -23,6 +24,16 @@ export interface RecentDayProps {
   onToggle: (date: string, done: boolean) => Promise<void>
   /** Save the note for this day's check-in. Throw on failure. */
   onSaveNote: (date: string, note: string) => Promise<void>
+  /**
+   * For a habit done several times a day: its goal, the day's count and a way to
+   * change it (+1 / -1, throws on failure). Shows "3 of 8 glasses" with + and −
+   * instead of the done / undo button.
+   */
+  counter?: {
+    habit: Pick<Habit, 'name' | 'daily_goal' | 'unit'>
+    count: number
+    onChange: (change: 1 | -1) => Promise<void>
+  }
 }
 
 /**
@@ -31,7 +42,14 @@ export interface RecentDayProps {
  *
  * Errors appear right here, next to what the user just did.
  */
-export default function RecentDay({ label, date, checkin, onToggle, onSaveNote }: RecentDayProps) {
+export default function RecentDay({
+  label,
+  date,
+  checkin,
+  onToggle,
+  onSaveNote,
+  counter,
+}: RecentDayProps) {
   const done = checkin !== null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -86,16 +104,43 @@ export default function RecentDay({ label, date, checkin, onToggle, onSaveNote }
             ) : (
               'Not done'
             )}
+            {counter && (
+              <span className={styles.count} aria-live="polite">
+                {' '}
+                · {progressText(counter.habit, counter.count)}
+              </span>
+            )}
           </p>
         </div>
-        <Button
-          variant={done ? 'secondary' : 'primary'}
-          onClick={() => void run(() => onToggle(date, !done))}
-          loading={busy && !editing}
-          disabled={busy}
-        >
-          {done ? `Undo ${label}` : `Mark ${label} as done`}
-        </Button>
+        {counter ? (
+          <div className={styles.countButtons}>
+            <Button
+              variant="secondary"
+              onClick={() => void run(() => counter.onChange(-1))}
+              disabled={busy || counter.count === 0}
+              aria-label={`Take one off ${counter.habit.name} for ${label}`}
+            >
+              <Minus size={18} aria-hidden="true" />
+            </Button>
+            <Button
+              onClick={() => void run(() => counter.onChange(1))}
+              loading={busy && !editing}
+              disabled={busy}
+              aria-label={`Add one to ${counter.habit.name} for ${label}`}
+            >
+              <Plus size={18} aria-hidden="true" /> Add one
+            </Button>
+          </div>
+        ) : (
+          <Button
+            variant={done ? 'secondary' : 'primary'}
+            onClick={() => void run(() => onToggle(date, !done))}
+            loading={busy && !editing}
+            disabled={busy}
+          >
+            {done ? `Undo ${label}` : `Mark ${label} as done`}
+          </Button>
+        )}
       </div>
 
       {done && !editing && (

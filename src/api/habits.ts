@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { Habit, HabitInput, HabitStats, HabitUpdate, Today } from './types'
+import type { DayState, Habit, HabitInput, HabitStats, HabitUpdate, Today } from './types'
 
 /** One function per backend habits endpoint. They return the response data or throw. */
 
@@ -48,5 +48,18 @@ export async function getHabitStats(id: number, month?: string): Promise<HabitSt
   const response = await api.get<HabitStats>(`/habits/${id}/stats/`, {
     params: month ? { month } : undefined,
   })
+  return response.data
+}
+
+/**
+ * POST /habits/<id>/count/: one more (`change` 1) or one less (-1), for habits
+ * done several times a day. Today by default; `date` can be yesterday. Reaching the
+ * habit's daily goal checks the day in; going below it undoes that.
+ */
+export async function changeCount(id: number, change: 1 | -1, date?: string): Promise<DayState> {
+  const response = await api.post<DayState>(
+    `/habits/${id}/count/`,
+    date ? { change, date } : { change },
+  )
   return response.data
 }

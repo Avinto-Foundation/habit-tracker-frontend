@@ -139,7 +139,9 @@ describe('WelcomePage', () => {
     expect(await screen.findByRole('heading', { name: HOME_HEADING })).toBeInTheDocument()
     expect(sent.body).toEqual({
       name: 'Drink water',
-      target: '8 glasses',
+      target: '',
+      daily_goal: 8,
+      unit: 'glasses',
       icon: '💧',
       color: '#0F766E',
       schedule_type: 'daily',

@@ -6,6 +6,7 @@ import { createHabit } from '../../api/habits'
 import type { HabitInput } from '../../api/types'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
+import { goalText, isCounted } from '../habits/dailyGoal'
 import HabitForm from '../habits/HabitForm'
 import { EMPTY_HABIT_FORM } from '../habits/habitSchema'
 import styles from './Onboarding.module.css'
@@ -80,10 +81,13 @@ export default function FirstHabitStep({ focusHeading, onBack, onDone }: FirstHa
                   </span>
                   <span className={styles.suggestionText}>
                     <span className={styles.suggestionName}>{habit.name}</span>
-                    {habit.target && (
-                      <span className={styles.suggestionTarget}>{habit.target}, every day</span>
-                    )}
-                    {!habit.target && <span className={styles.suggestionTarget}>Every day</span>}
+                    <span className={styles.suggestionTarget}>
+                      {isCounted(habit)
+                        ? goalText(habit)
+                        : habit.target
+                          ? `${habit.target}, every day`
+                          : 'Every day'}
+                    </span>
                   </span>
                 </button>
               </li>
