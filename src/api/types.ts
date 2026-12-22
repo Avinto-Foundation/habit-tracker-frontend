@@ -88,6 +88,10 @@ export interface Habit {
   name: string
   /** Optional goal shown with the habit, e.g. "20 pages". Empty string if none. */
   target: string
+  /** Times a day it takes to be done, e.g. 8 (glasses of water). 1 = a single tick. */
+  daily_goal: number
+  /** What is counted, e.g. "glasses". Empty string if none. */
+  unit: string
   /** A single emoji, e.g. "📚". */
   icon: string
   /** Colour as #RRGGBB (the backend stores it in capitals). */
@@ -109,6 +113,8 @@ export type HabitInput = Pick<
   Habit,
   | 'name'
   | 'target'
+  | 'daily_goal'
+  | 'unit'
   | 'icon'
   | 'color'
   | 'schedule_type'
@@ -145,6 +151,8 @@ export interface WeekProgress {
 export interface TodayHabit {
   habit: Habit
   done_today: boolean
+  /** Times done today; done once it reaches the habit's `daily_goal`. */
+  count: number
   /** Today's check-in, or null if not done yet. */
   checkin: CheckIn | null
   current_streak: number
@@ -152,6 +160,17 @@ export interface TodayHabit {
   streak_unit: 'days' | 'weeks'
   /** Only for "times per week" habits. */
   week_progress: WeekProgress | null
+}
+
+/** A habit's progress on one day: POST /habits/<id>/count/ answers with it. */
+export interface DayState {
+  date: string
+  count: number
+  daily_goal: number
+  unit: string
+  /** The goal is reached, so the day is checked in. */
+  done: boolean
+  checkin: CheckIn | null
 }
 
 /** Response of GET /habits/today/. */
@@ -192,6 +211,8 @@ export interface HabitStats {
   completion_rate: number | null
   total_checkins: number
   done_today: boolean
+  /** Times done today (at least `daily_goal` once it's done). */
+  count_today: number
   /** Only for "times per week" habits. */
   week_progress: WeekProgress | null
   /** Only when `?month=` was sent. */

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { checkIn, listCheckIns, undoCheckIn, updateCheckInNote } from '../api/checkins'
 import { isPremiumRequired, parseApiError } from '../api/errors'
-import { deleteHabit, getHabit, getHabitStats, updateHabit } from '../api/habits'
+import { changeCount, deleteHabit, getHabit, getHabitStats, updateHabit } from '../api/habits'
 import type { CheckIn, Habit, HabitStats } from '../api/types'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
@@ -12,6 +12,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
 import HabitGitHubLink from '../features/github/HabitGitHubLink'
+import { goalText, isCounted } from '../features/habits/dailyGoal'
 import { addDays, addMonths, localDate, monthOf } from '../features/habits/dates'
 import { scheduleLabel } from '../features/habits/habitOptions'
 import MonthCalendar from '../features/habits/MonthCalendar'
@@ -142,6 +143,13 @@ export default function HabitDetailPage() {
     await refresh()
   }
 
+  /** One more / one less today, for a habit done several times a day. */
+  async function changeToday(change: 1 | -1) {
+    setNotice(null)
+    await changeCount(habitId, change)
+    await refresh()
+  }
+
   async function saveNote(day: string, note: string) {
     setNotice(null)
     const saved = await updateCheckInNote(habitId, day, note)
@@ -224,7 +232,9 @@ export default function HabitDetailPage() {
         <div className={styles.titles}>
           <h1>{habit.name}</h1>
           <p className={styles.meta}>
-            {[habit.target, scheduleLabel(habit)].filter(Boolean).join(' · ')}
+            {[habit.target, isCounted(habit) && goalText(habit), scheduleLabel(habit)]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
         <LinkButton to={`/habits/${habit.id}/edit`} variant="secondary">
@@ -294,6 +304,11 @@ export default function HabitDetailPage() {
               checkin={checkinOn(today)}
               onToggle={toggleDay}
               onSaveNote={saveNote}
+              counter={
+                isCounted(habit)
+                  ? { habit, count: stats.count_today, onChange: changeToday }
+                  : undefined
+              }
             />
             {yesterday >= startDay && (
               <RecentDay

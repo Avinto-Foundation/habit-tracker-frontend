@@ -9,6 +9,7 @@ import PremiumLimitAlert from '../premium/PremiumLimitAlert'
 import Button from '../../components/Button'
 import LinkButton from '../../components/LinkButton'
 import TextField from '../../components/TextField'
+import { MAX_DAILY_GOAL } from './dailyGoal'
 import styles from './HabitForm.module.css'
 import { COLORS, ICONS, WEEKDAYS, withCurrent } from './habitOptions'
 import { habitSchema, toHabitInput, type HabitFormValues } from './habitSchema'
@@ -17,6 +18,8 @@ import { habitSchema, toHabitInput, type HabitFormValues } from './habitSchema'
 const FORM_FIELDS = [
   'name',
   'target',
+  'daily_goal',
+  'unit',
   'icon',
   'color',
   'schedule_type',
@@ -66,8 +69,8 @@ function GroupError({ id, message }: { id: string; message?: string }) {
 }
 
 /**
- * The create / edit habit form: name, optional target, icon, colour, schedule and
- * who can see it (friends or only me).
+ * The create / edit habit form: name, optional target, times a day (e.g. 8 glasses
+ * of water; 1 = a single tick), icon, colour, schedule and who can see it.
  *
  * Checks the form in the browser first, then calls `onSubmit` with API-ready data.
  * Backend errors appear under the right field and focus moves to the first one.
@@ -100,6 +103,7 @@ export default function HabitForm({
   })
 
   const scheduleType = useWatch({ control, name: 'schedule_type' })
+  const counted = Number(useWatch({ control, name: 'daily_goal' })) > 1
   const icons = withCurrent(ICONS, initialValues.icon)
   const colors = withCurrent(COLORS, initialValues.color)
 
@@ -145,6 +149,29 @@ export default function HabitForm({
         error={errors.target?.message}
         {...register('target')}
       />
+      <div className={styles.goalRow}>
+        <TextField
+          label="Times a day"
+          hint="1 = one tick. More for things like 8 glasses of water."
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={MAX_DAILY_GOAL}
+          error={errors.daily_goal?.message}
+          {...register('daily_goal')}
+        />
+        {counted && (
+          <TextField
+            label="Counted in (optional)"
+            hint='e.g. "glasses" or "pages"'
+            placeholder="times"
+            autoComplete="off"
+            maxLength={20}
+            error={errors.unit?.message}
+            {...register('unit')}
+          />
+        )}
+      </div>
 
       <fieldset
         className={styles.group}

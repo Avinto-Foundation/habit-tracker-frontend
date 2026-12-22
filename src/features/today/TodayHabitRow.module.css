@@ -88,12 +88,14 @@
 }
 
 /* Done: filled with the habit's colour (set inline) and a white tick. */
-.check[aria-pressed='true'] {
+.check[aria-pressed='true'],
+.check[data-done] {
   color: #ffffff;
   animation: pop 0.25s ease-out;
 }
 
-.check[aria-pressed='true']:hover:not(:disabled) {
+.check[aria-pressed='true']:hover:not(:disabled),
+.check[data-done]:hover:not(:disabled) {
   color: #ffffff;
 }
 
@@ -105,5 +107,76 @@
 @keyframes pop {
   50% {
     transform: scale(1.15);
+  }
+}
+
+/* --- Habits done several times a day ("3 of 8 glasses") --- */
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+/* The day's bar: fills with the habit's colour (set inline) as taps add up. */
+.bar {
+  flex: 1;
+  max-width: 200px;
+  height: 8px;
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: 999px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease-out;
+}
+
+.count {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.countButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* One less: smaller than + so the main action stays the easy one to hit. */
+.less {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.less:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-input-border);
+}
+
+.less:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
   }
 }

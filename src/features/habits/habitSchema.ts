@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Habit, HabitInput } from '../../api/types'
+import { MAX_DAILY_GOAL } from './dailyGoal'
 import { COLORS, ICONS } from './habitOptions'
 
 /**
@@ -8,8 +9,8 @@ import { COLORS, ICONS } from './habitOptions'
  * shown under the same fields (field names match the backend's).
  *
  * Checkboxes and the select give strings, so `weekdays` is a list of strings
- * ("0" … "6") and `times_per_week` a string ("1" … "7") while the user types;
- * `toHabitInput()` turns them into numbers for the API.
+ * ("0" … "6") and `times_per_week` a string ("1" … "7") while the user types, and
+ * `daily_goal` a string too; `toHabitInput()` turns them into numbers for the API.
  */
 export const habitSchema = z
   .object({
@@ -19,6 +20,11 @@ export const habitSchema = z
       .min(1, 'Give your habit a name.')
       .max(80, 'Use 80 characters or fewer.'),
     target: z.string().trim().max(80, 'Use 80 characters or fewer.'),
+    daily_goal: z.string().refine((value) => {
+      const goal = Number(value)
+      return Number.isInteger(goal) && goal >= 1 && goal <= MAX_DAILY_GOAL
+    }, `Choose 1 to ${MAX_DAILY_GOAL}.`),
+    unit: z.string().trim().max(20, 'Use 20 characters or fewer.'),
     icon: z.string().min(1, 'Choose an icon.'),
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Choose a colour.'),
     schedule_type: z.enum(['daily', 'weekdays', 'times_per_week'], 'Choose how often.'),
@@ -49,6 +55,8 @@ export type HabitFormValues = z.input<typeof habitSchema>
 export const EMPTY_HABIT_FORM: HabitFormValues = {
   name: '',
   target: '',
+  daily_goal: '1',
+  unit: '',
   icon: ICONS[0].value,
   color: COLORS[0].value,
   schedule_type: 'daily',
@@ -62,6 +70,8 @@ export function habitToFormValues(habit: Habit): HabitFormValues {
   return {
     name: habit.name,
     target: habit.target,
+    daily_goal: String(habit.daily_goal),
+    unit: habit.unit,
     icon: habit.icon,
     color: habit.color.toUpperCase(),
     schedule_type: habit.schedule_type,
@@ -80,6 +90,9 @@ export function toHabitInput(values: HabitFormValues): HabitInput {
   return {
     name: values.name.trim(),
     target: values.target.trim(),
+    daily_goal: Number(values.daily_goal),
+    // The unit only means something when it's counted several times a day.
+    unit: Number(values.daily_goal) > 1 ? values.unit.trim() : '',
     icon: values.icon,
     color: values.color,
     schedule_type: type,

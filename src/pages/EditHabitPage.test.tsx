@@ -81,6 +81,8 @@ describe('EditHabitPage', () => {
     expect(sent).toEqual({
       name: 'Gym session',
       target: '45 minutes',
+      daily_goal: 1,
+      unit: '',
       icon: '💪',
       color: '#BE185D',
       schedule_type: 'weekdays',

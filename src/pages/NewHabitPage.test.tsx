@@ -142,6 +142,8 @@ describe('NewHabitPage', () => {
     expect(sent.body).toEqual({
       name: 'Read',
       target: '20 pages',
+      daily_goal: 1,
+      unit: '',
       icon: '📚',
       color: '#1D4ED8',
       schedule_type: 'daily',

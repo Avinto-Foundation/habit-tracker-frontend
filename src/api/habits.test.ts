@@ -8,6 +8,8 @@ import type { HabitInput } from './types'
 const INPUT: HabitInput = {
   name: 'Read',
   target: '20 pages',
+  daily_goal: 1,
+  unit: '',
   icon: '📚',
   color: '#1D4ED8',
   schedule_type: 'weekdays',

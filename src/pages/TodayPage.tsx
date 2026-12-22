@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { checkIn, undoCheckIn } from '../api/checkins'
 import { parseApiError } from '../api/errors'
-import { getToday } from '../api/habits'
+import { changeCount, getToday } from '../api/habits'
 import type { Today, TodayHabit } from '../api/types'
 import Alert from '../components/Alert'
 import LinkButton from '../components/LinkButton'
@@ -12,7 +12,7 @@ import ReceivedNudges from '../features/nudges/ReceivedNudges'
 import LevelChip from '../features/badges/LevelChip'
 import { formatDay, greeting } from '../features/today/greeting'
 import TodayHabitRow from '../features/today/TodayHabitRow'
-import { withDone } from '../features/today/todayState'
+import { withCount, withDone } from '../features/today/todayState'
 import { useAuth } from '../hooks/useAuth'
 import { APP_NAME } from '../utils/constants'
 import styles from './TodayPage.module.css'
@@ -119,6 +119,53 @@ export default function TodayPage() {
     }
   }
 
+  /** One more / one less for a habit done several times a day (8 glasses of water). */
+  async function count(entry: TodayHabit, change: 1 | -1) {
+    if (state.status !== 'ready') return
+    const id = entry.habit.id
+
+    setActionError(null)
+    setState((current) =>
+      current.status === 'ready'
+        ? { status: 'ready', today: withCount(current.today, id, change) }
+        : current,
+    )
+    setSaving((current) => new Set(current).add(id))
+    pending.current += 1
+
+    let doneChanged = false
+    let saved = false
+    try {
+      const day = await changeCount(id, change)
+      doneChanged = day.done !== entry.done_today
+      saved = true
+    } catch (error) {
+      if (!mounted.current) return
+      setState((current) =>
+        current.status === 'ready'
+          ? { status: 'ready', today: withCount(current.today, id, change === 1 ? -1 : 1) }
+          : current,
+      )
+      setActionError(
+        `Couldn't save “${entry.habit.name}”. ${parseApiError(error).message ?? ''}`.trim(),
+      )
+    } finally {
+      pending.current -= 1
+      if (mounted.current) {
+        setSaving((current) => {
+          const next = new Set(current)
+          next.delete(id)
+          return next
+        })
+      }
+    }
+    if (saved) {
+      // Reaching (or leaving) the goal is a check-in: points and challenges move.
+      if (doneChanged) setCheckins((n) => n + 1)
+      await load()
+    }
+  }
+
   const firstName = user?.full_name.split(' ')[0] ?? ''
   const hello = `${greeting(new Date(), user?.timezone ?? 'UTC')}, ${firstName}`
 
@@ -146,6 +193,7 @@ export default function TodayPage() {
           saving={saving}
           error={actionError}
           onToggle={(entry) => void toggle(entry)}
+          onCount={(entry, change) => void count(entry, change)}
         />
       )}
 
@@ -159,10 +207,11 @@ interface TodayContentProps {
   saving: ReadonlySet<number>
   error: string | null
   onToggle: (entry: TodayHabit) => void
+  onCount: (entry: TodayHabit, change: 1 | -1) => void
 }
 
 /** Progress, celebration and the two lists of habits. */
-function TodayContent({ today, saving, error, onToggle }: TodayContentProps) {
+function TodayContent({ today, saving, error, onToggle, onCount }: TodayContentProps) {
   const { done, total } = today.summary
   const percent = total === 0 ? 0 : Math.round((done / total) * 100)
   const allDone = total > 0 && done === total
@@ -219,6 +268,7 @@ function TodayContent({ today, saving, error, onToggle }: TodayContentProps) {
                 entry={entry}
                 saving={saving.has(entry.habit.id)}
                 onToggle={onToggle}
+                onCount={onCount}
               />
             ))}
           </ul>
@@ -240,6 +290,7 @@ function TodayContent({ today, saving, error, onToggle }: TodayContentProps) {
                 entry={entry}
                 saving={saving.has(entry.habit.id)}
                 onToggle={onToggle}
+                onCount={onCount}
               />
             ))}
           </ul>
