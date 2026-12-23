@@ -45,6 +45,21 @@
   color: var(--color-text-muted);
 }
 
+/* A habit's page: "Off" / "On · owner/repo" and "Set up" / "Change" on one line. */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.state {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 /* "From GitHub" on an automatic check-in. */
 .badge {
   display: inline-flex;

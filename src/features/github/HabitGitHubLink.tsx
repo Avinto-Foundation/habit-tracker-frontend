@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
 import { parseApiError } from '../../api/errors'
 import {
   getGitHubStatus,
@@ -28,12 +27,16 @@ const REPO_HINT =
 
 /**
  * A habit's page → "GitHub": tick this habit off automatically when I push, to any
- * repository or one of them. Hidden when the server can't connect GitHub; points to
- * the profile page when GitHub isn't connected yet.
+ * repository or one of them.
+ *
+ * Only shown once GitHub is connected (Profile → GitHub), since most habits
+ * (running, reading…) have nothing to do with it. Then it's one line, "Off" or
+ * "On · owner/repo", with "Set up" / "Change" to open the form.
  *
  * Linking syncs straight away, so a push from earlier today counts at once.
  *
- * Accessibility: a labelled field with a hint, field errors next to the field,
+ * Accessibility: "Set up" / "Change" says whether the form is open
+ * (`aria-expanded`); a labelled field with a hint, field errors next to the field,
  * results in a status region and problems in an alert.
  */
 export default function HabitGitHubLink({
@@ -49,6 +52,7 @@ export default function HabitGitHubLink({
   const [fieldError, setFieldError] = useState('')
   const [problem, setProblem] = useState('')
   const [done, setDone] = useState('')
+  const [open, setOpen] = useState(false) // the form
 
   useEffect(() => {
     let ignore = false
@@ -72,18 +76,8 @@ export default function HabitGitHubLink({
         <Alert>{loadProblem}</Alert>
       </GitHubSection>
     )
-  if (!github || !github.available) return null // still loading, or switched off
-
-  if (!github.connected) {
-    return (
-      <GitHubSection className={className}>
-        <p className={styles.hint}>
-          Coding habit? <Link to="/profile">Connect GitHub on your profile</Link> and it ticks
-          itself off when you push.
-        </p>
-      </GitHubSection>
-    )
-  }
+  // Still loading, switched off on the server, or not connected: nothing to show.
+  if (!github || !github.available || !github.connected) return null
 
   const link = github.habits.find((linked) => linked.habit === habitId) ?? null
 
@@ -118,6 +112,7 @@ export default function HabitGitHubLink({
         // Linking worked; the automatic sync will catch up within 15 minutes.
       }
       setDone(message)
+      setOpen(false)
     } catch (error) {
       const { message, fields } = parseApiError(error)
       if (fields.repo) setFieldError(fields.repo)
@@ -134,6 +129,7 @@ export default function HabitGitHubLink({
       await unlinkHabitFromGitHub(habitId)
       setGitHub({ ...github, habits: github.habits.filter((linked) => linked.habit !== habitId) })
       setRepo('')
+      setOpen(false)
       setDone(`“${habitName}” no longer ticks itself off from GitHub. Its check-ins stay.`)
     } catch (error) {
       setProblem(parseApiError(error).message ?? '')
@@ -144,45 +140,71 @@ export default function HabitGitHubLink({
   return (
     <GitHubSection className={className}>
       {problem && <Alert>{problem}</Alert>}
-      <p className={styles.text}>
-        {link
-          ? `Ticks itself off when you push to ${repoText(link.repo)} on GitHub (@${github.login}).`
-          : 'Tick this habit off automatically when you push code to GitHub (today or yesterday, like ticking it off yourself).'}
-      </p>
-      <form onSubmit={(event) => void save(event)} noValidate>
-        <TextField
-          label="Repository (optional)"
-          hint={REPO_HINT}
-          error={fieldError || undefined}
-          value={repo}
-          onChange={(event) => setRepo(event.target.value)}
-          maxLength={200}
-          autoComplete="off"
-          spellCheck={false}
-        />
-        <div className={styles.actions}>
-          <Button
-            type="submit"
-            loading={working === 'save'}
-            loadingText="Saving…"
-            disabled={working !== null}
-          >
-            {link ? 'Save repository' : 'Check in from GitHub'}
-          </Button>
-          {link && (
-            <Button
-              variant="secondary"
-              onClick={() => void unlink()}
-              loading={working === 'unlink'}
-              loadingText="Stopping…"
-              disabled={working !== null}
-            >
-              Stop checking in from GitHub
-            </Button>
+      <div className={styles.summary}>
+        <p className={styles.state}>
+          {link ? (
+            <>
+              <strong>On</strong> · {repoText(link.repo)}
+            </>
+          ) : (
+            <strong>Off</strong>
           )}
-        </div>
-      </form>
-      <p className={styles.hint}>{PUBLIC_ONLY}</p>
+        </p>
+        <Button
+          variant="secondary"
+          aria-expanded={open}
+          onClick={() => {
+            start()
+            setOpen((isOpen) => !isOpen)
+          }}
+        >
+          {link ? 'Change' : 'Set up'}
+          <span className="sr-only"> GitHub for {habitName}</span>
+        </Button>
+      </div>
+      {open && (
+        <>
+          <p className={styles.text}>
+            {link
+              ? `Ticks itself off when you push to ${repoText(link.repo)} on GitHub (@${github.login}).`
+              : 'Tick this habit off automatically when you push to GitHub (today or yesterday, like ticking it off yourself).'}
+          </p>
+          <form onSubmit={(event) => void save(event)} noValidate>
+            <TextField
+              label="Repository (optional)"
+              hint={REPO_HINT}
+              error={fieldError || undefined}
+              value={repo}
+              onChange={(event) => setRepo(event.target.value)}
+              maxLength={200}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <div className={styles.actions}>
+              <Button
+                type="submit"
+                loading={working === 'save'}
+                loadingText="Saving…"
+                disabled={working !== null}
+              >
+                {link ? 'Save repository' : 'Check in from GitHub'}
+              </Button>
+              {link && (
+                <Button
+                  variant="secondary"
+                  onClick={() => void unlink()}
+                  loading={working === 'unlink'}
+                  loadingText="Stopping…"
+                  disabled={working !== null}
+                >
+                  Stop checking in from GitHub
+                </Button>
+              )}
+            </div>
+          </form>
+          <p className={styles.hint}>{PUBLIC_ONLY}</p>
+        </>
+      )}
       <p role="status" className={styles.status}>
         {done}
       </p>

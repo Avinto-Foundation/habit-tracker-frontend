@@ -106,7 +106,8 @@ export default function GitHubSettings() {
       ) : (
         <>
           <p className={styles.hint}>
-            Connect GitHub and your coding habits tick themselves off when you push code.{' '}
+            Connect GitHub and habits you keep in a repository (coding, writing, notes) tick
+            themselves off when you push. You choose which habits, on each habit's page.{' '}
             {PUBLIC_ONLY}
           </p>
           <Button

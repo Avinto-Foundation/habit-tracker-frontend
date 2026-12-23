@@ -222,6 +222,13 @@ describe('GitHubCallbackPage (/github/callback)', () => {
   })
 })
 
+/** Open the habit's GitHub form with "Set up" / "Change". */
+async function openForm() {
+  const region = within(await screen.findByRole('region', { name: 'GitHub' }))
+  await userEvent.click(region.getByRole('button', { name: /^(Set up|Change) GitHub for / }))
+  return region
+}
+
 describe('GitHub on a habit page', () => {
   it('is hidden when the server has GitHub switched off', async () => {
     let asked = 0
@@ -238,21 +245,44 @@ describe('GitHub on a habit page', () => {
     expect(screen.queryByRole('heading', { name: 'GitHub' })).not.toBeInTheDocument()
   })
 
-  it('points to the profile when GitHub isn’t connected', async () => {
-    fakeGitHub(githubNotConnected)
+  it('is hidden when GitHub isn’t connected (most habits have nothing to do with it)', async () => {
+    let asked = 0
+    server.use(
+      http.get(apiUrl('/github/'), () => {
+        asked += 1
+        return HttpResponse.json(githubNotConnected)
+      }),
+    )
     await openHabit()
 
+    await waitFor(() => expect(asked).toBe(1))
+    await new Promise((resolve) => setTimeout(resolve, 0)) // let the answer be shown
+    expect(screen.queryByRole('heading', { name: 'GitHub' })).not.toBeInTheDocument()
+  })
+
+  it('is one line, "Off", until "Set up" opens the form', async () => {
+    fakeGitHub(makeGitHub())
+    await openHabit()
     const region = within(await screen.findByRole('region', { name: 'GitHub' }))
-    expect(region.getByRole('link', { name: 'Connect GitHub on your profile' })).toHaveAttribute(
-      'href',
-      '/profile',
-    )
+
+    expect(region.getByText('Off')).toBeInTheDocument()
+    expect(region.queryByLabelText('Repository (optional)')).not.toBeInTheDocument()
+    const setUp = region.getByRole('button', { name: 'Set up GitHub for Code' })
+    expect(setUp).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(setUp)
+
+    expect(setUp).toHaveAttribute('aria-expanded', 'true')
+    expect(region.getByLabelText('Repository (optional)')).toBeInTheDocument()
+
+    await userEvent.click(setUp)
+    expect(region.queryByLabelText('Repository (optional)')).not.toBeInTheDocument()
   })
 
   it('links the habit to one repository and syncs straight away', async () => {
     const sent = fakeGitHub(makeGitHub())
     const { checkinLoads } = await openHabit()
-    const region = within(await screen.findByRole('region', { name: 'GitHub' }))
+    const region = await openForm()
 
     await userEvent.type(region.getByLabelText('Repository (optional)'), ' octo/app ')
     await userEvent.click(region.getByRole('button', { name: 'Check in from GitHub' }))
@@ -263,13 +293,17 @@ describe('GitHub on a habit page', () => {
     expect(sent.links).toEqual([{ habit: 7, repo: 'octo/app' }])
     expect(sent.syncs).toBe(1)
     expect(checkinLoads()).toBe(1) // nothing new, so nothing reloaded
-    expect(region.getByRole('button', { name: 'Save repository' })).toBeInTheDocument()
+    // The form closes and the line says it's on.
+    expect(region.queryByLabelText('Repository (optional)')).not.toBeInTheDocument()
+    expect(region.getByText('On')).toBeInTheDocument()
+    expect(region.getByText(/octo\/app$/)).toBeInTheDocument()
+    expect(region.getByRole('button', { name: 'Change GitHub for Code' })).toBeInTheDocument()
   })
 
   it('reloads the page when linking checked the habit in', async () => {
     fakeGitHub(makeGitHub(), { created: 1 })
     const { checkinLoads } = await openHabit()
-    const region = within(await screen.findByRole('region', { name: 'GitHub' }))
+    const region = await openForm()
 
     await userEvent.click(region.getByRole('button', { name: 'Check in from GitHub' }))
 
@@ -286,7 +320,7 @@ describe('GitHub on a habit page', () => {
       repoError: 'Use the repository’s full name, like "octocat/hello-world".',
     })
     await openHabit()
-    const region = within(await screen.findByRole('region', { name: 'GitHub' }))
+    const region = await openForm()
 
     await userEvent.type(region.getByLabelText('Repository (optional)'), 'nope')
     await userEvent.click(region.getByRole('button', { name: 'Check in from GitHub' }))
@@ -300,6 +334,10 @@ describe('GitHub on a habit page', () => {
     const sent = fakeGitHub(linkedCode('octo/app'))
     await openHabit()
     const region = within(await screen.findByRole('region', { name: 'GitHub' }))
+    expect(region.getByText('On')).toBeInTheDocument()
+    expect(region.getByText(/octo\/app$/)).toBeInTheDocument()
+
+    await userEvent.click(region.getByRole('button', { name: 'Change GitHub for Code' }))
 
     expect(
       region.getByText('Ticks itself off when you push to octo/app on GitHub (@octo).'),
@@ -312,7 +350,8 @@ describe('GitHub on a habit page', () => {
       await region.findByText('“Code” no longer ticks itself off from GitHub. Its check-ins stay.'),
     ).toBeInTheDocument()
     expect(sent.unlinks).toEqual([7])
-    expect(region.getByRole('button', { name: 'Check in from GitHub' })).toBeInTheDocument()
+    expect(region.getByText('Off')).toBeInTheDocument()
+    expect(region.getByRole('button', { name: 'Set up GitHub for Code' })).toBeInTheDocument()
   })
 
   it('marks check-ins that came from GitHub', async () => {
