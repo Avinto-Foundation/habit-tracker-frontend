@@ -10,6 +10,7 @@ import Alert from '../components/Alert'
 import Button from '../components/Button'
 import ConfirmDialog from '../components/ConfirmDialog'
 import LinkButton from '../components/LinkButton'
+import PageColumns from '../components/PageColumns'
 import LoadingScreen from '../components/LoadingScreen'
 import HabitGitHubLink from '../features/github/HabitGitHubLink'
 import { goalText, isCounted } from '../features/habits/dailyGoal'
@@ -213,7 +214,7 @@ export default function HabitDetailPage() {
   const rate = stats.completion_rate
 
   return (
-    <section className={styles.page}>
+    <section>
       <title>{`${habit.name} | ${APP_NAME}`}</title>
 
       <Link to="/habits" className={styles.back}>
@@ -258,117 +259,123 @@ export default function HabitDetailPage() {
         </div>
       )}
 
-      <section aria-labelledby="stats-heading" className={styles.section}>
-        <h2 id="stats-heading">Progress</h2>
-        <dl className={styles.stats}>
-          <div className={styles.stat}>
-            <dt>Current streak</dt>
-            <dd className={styles.streak}>
-              <Flame size={20} aria-hidden="true" />
-              {streakText(stats.current_streak, stats.streak_unit)}
-            </dd>
-          </div>
-          <div className={styles.stat}>
-            <dt>Longest streak</dt>
-            <dd>{streakText(stats.longest_streak, stats.streak_unit)}</dd>
-          </div>
-          <div className={styles.stat}>
-            <dt>Last 30 days</dt>
-            <dd>{rate === null ? 'Nothing due yet' : `${rate}%`}</dd>
-          </div>
-          <div className={styles.stat}>
-            <dt>Total check-ins</dt>
-            <dd>{stats.total_checkins}</dd>
-          </div>
-          {stats.week_progress && (
-            <div className={styles.stat}>
-              <dt>This week</dt>
-              <dd>
-                {stats.week_progress.done} of {stats.week_progress.goal}
-              </dd>
-            </div>
-          )}
-        </dl>
-      </section>
+      <PageColumns
+        side={
+          <aside aria-label="Progress and settings">
+            <section aria-labelledby="stats-heading" className={styles.section}>
+              <h2 id="stats-heading">Progress</h2>
+              <dl className={styles.stats}>
+                <div className={styles.stat}>
+                  <dt>Current streak</dt>
+                  <dd className={styles.streak}>
+                    <Flame size={20} aria-hidden="true" />
+                    {streakText(stats.current_streak, stats.streak_unit)}
+                  </dd>
+                </div>
+                <div className={styles.stat}>
+                  <dt>Longest streak</dt>
+                  <dd>{streakText(stats.longest_streak, stats.streak_unit)}</dd>
+                </div>
+                <div className={styles.stat}>
+                  <dt>Last 30 days</dt>
+                  <dd>{rate === null ? 'Nothing due yet' : `${rate}%`}</dd>
+                </div>
+                <div className={styles.stat}>
+                  <dt>Total check-ins</dt>
+                  <dd>{stats.total_checkins}</dd>
+                </div>
+                {stats.week_progress && (
+                  <div className={styles.stat}>
+                    <dt>This week</dt>
+                    <dd>
+                      {stats.week_progress.done} of {stats.week_progress.goal}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </section>
 
-      {!habit.archived && (
-        <section aria-labelledby="checkin-heading" className={styles.section}>
-          <h2 id="checkin-heading">Check in</h2>
-          {yesterday >= startDay && (
-            <p className={styles.hint}>Forgot yesterday? You can still tick it off.</p>
-          )}
-          <ul className={styles.days}>
-            <RecentDay
-              label="today"
-              date={today}
-              checkin={checkinOn(today)}
-              onToggle={toggleDay}
-              onSaveNote={saveNote}
-              counter={
-                isCounted(habit)
-                  ? { habit, count: stats.count_today, onChange: changeToday }
-                  : undefined
-              }
-            />
-            {yesterday >= startDay && (
-              <RecentDay
-                label="yesterday"
-                date={yesterday}
-                checkin={checkinOn(yesterday)}
-                onToggle={toggleDay}
-                onSaveNote={saveNote}
+            {!habit.archived && (
+              <HabitGitHubLink
+                habitId={habit.id}
+                habitName={habit.name}
+                onCheckedIn={refresh}
+                className={styles.section}
               />
             )}
-          </ul>
-        </section>
-      )}
 
-      {stats.calendar && (
-        <section aria-labelledby="calendar-heading" className={styles.section}>
-          <h2 id="calendar-heading">Calendar</h2>
-          <MonthCalendar
-            month={month}
-            days={stats.calendar.days}
-            color={habit.color}
-            today={today}
-            onChangeMonth={(step) => void changeMonth(step)}
-            canGoBack={month > firstMonth}
-            canGoForward={month < lastMonth}
-            loading={calendarLoading}
-          />
-        </section>
-      )}
+            <section aria-labelledby="manage-heading" className={styles.section}>
+              <h2 id="manage-heading">Manage</h2>
+              <div className={styles.manage}>
+                {!habit.archived && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => void setArchived(true)}
+                    loading={archiving}
+                    loadingText="Archiving…"
+                  >
+                    Archive habit
+                  </Button>
+                )}
+                <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+                  Delete habit
+                </Button>
+              </div>
+              <p className={styles.hint}>
+                Archive hides the habit but keeps its history. Delete removes it for good.
+              </p>
+            </section>
+          </aside>
+        }
+      >
+        {!habit.archived && (
+          <section aria-labelledby="checkin-heading" className={styles.section}>
+            <h2 id="checkin-heading">Check in</h2>
+            {yesterday >= startDay && (
+              <p className={styles.hint}>Forgot yesterday? You can still tick it off.</p>
+            )}
+            <ul className={styles.days}>
+              <RecentDay
+                label="today"
+                date={today}
+                checkin={checkinOn(today)}
+                onToggle={toggleDay}
+                onSaveNote={saveNote}
+                counter={
+                  isCounted(habit)
+                    ? { habit, count: stats.count_today, onChange: changeToday }
+                    : undefined
+                }
+              />
+              {yesterday >= startDay && (
+                <RecentDay
+                  label="yesterday"
+                  date={yesterday}
+                  checkin={checkinOn(yesterday)}
+                  onToggle={toggleDay}
+                  onSaveNote={saveNote}
+                />
+              )}
+            </ul>
+          </section>
+        )}
 
-      {!habit.archived && (
-        <HabitGitHubLink
-          habitId={habit.id}
-          habitName={habit.name}
-          onCheckedIn={refresh}
-          className={styles.section}
-        />
-      )}
-
-      <section aria-labelledby="manage-heading" className={styles.section}>
-        <h2 id="manage-heading">Manage</h2>
-        <div className={styles.manage}>
-          {!habit.archived && (
-            <Button
-              variant="secondary"
-              onClick={() => void setArchived(true)}
-              loading={archiving}
-              loadingText="Archiving…"
-            >
-              Archive habit
-            </Button>
-          )}
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-            Delete habit
-          </Button>
-        </div>
-        <p className={styles.hint}>
-          Archive hides the habit but keeps its history. Delete removes it for good.
-        </p>
-      </section>
+        {stats.calendar && (
+          <section aria-labelledby="calendar-heading" className={styles.section}>
+            <h2 id="calendar-heading">Calendar</h2>
+            <MonthCalendar
+              month={month}
+              days={stats.calendar.days}
+              color={habit.color}
+              today={today}
+              onChangeMonth={(step) => void changeMonth(step)}
+              canGoBack={month > firstMonth}
+              canGoForward={month < lastMonth}
+              loading={calendarLoading}
+            />
+          </section>
+        )}
+      </PageColumns>
 
       <ConfirmDialog
         open={confirmDelete}

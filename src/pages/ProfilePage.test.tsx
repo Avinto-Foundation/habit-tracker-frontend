@@ -37,6 +37,24 @@ function fileInput() {
 describe('ProfilePage', () => {
   // --- What's on the page ----------------------------------------------------
 
+  it('has a menu that links to each section', async () => {
+    await openProfile()
+
+    const menu = within(screen.getByRole('navigation', { name: 'Profile sections' }))
+    for (const [label, id] of [
+      ['Your plan', 'plan'],
+      ['Points & badges', 'badges'],
+      ['Edit profile', 'edit-profile'],
+      ['Reminders', 'reminders'],
+      ['Notifications', 'push'],
+      ['GitHub', 'github'],
+      ['Change password', 'password'],
+    ]) {
+      expect(menu.getByRole('link', { name: label })).toHaveAttribute('href', `#${id}`)
+      expect(document.getElementById(id)).toBeInTheDocument()
+    }
+  })
+
   it('links to the profile as friends see it', async () => {
     await openProfile()
 

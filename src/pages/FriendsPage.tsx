@@ -16,6 +16,7 @@ import Alert from '../components/Alert'
 import Button from '../components/Button'
 import ConfirmDialog from '../components/ConfirmDialog'
 import LoadingScreen from '../components/LoadingScreen'
+import PageColumns from '../components/PageColumns'
 import TextField from '../components/TextField'
 import styles from '../features/friends/Friends.module.css'
 import PersonRow from '../features/friends/PersonRow'
@@ -45,6 +46,8 @@ async function loadLists(): Promise<Lists> {
 
 /**
  * Friends (`/friends`): find people, answer friend requests and see your friends.
+ * On wide screens finding and inviting people is on the left, requests and
+ * friends on the right.
  *
  * After every action the lists and the search results are loaded again, so the
  * page always shows what the server knows (e.g. "Add friend" becomes "Requested").
@@ -224,150 +227,158 @@ export default function FriendsPage() {
   }
 
   return (
-    <section className={styles.page}>
+    <section>
       <title>{`Friends | ${APP_NAME}`}</title>
       <h1>Friends</h1>
 
       {error && <Alert>{error}</Alert>}
       {notice && <Alert variant="success">{notice}</Alert>}
 
-      {/* --- Find people --- */}
-      <section aria-labelledby={`${searchId}-heading`} className={styles.section}>
-        <h2 id={`${searchId}-heading`}>Find people</h2>
-        <TextField
-          id={searchId}
-          type="search"
-          label="Search by name or username"
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          trailing={<Search className={styles.searchIcon} size={18} aria-hidden="true" />}
-        />
-        <p role="status" className={styles.status}>
-          {searchStatus}
-        </p>
-        {search.phase === 'error' && <Alert>{search.message}</Alert>}
-        {results && results.length > 0 && (
-          <ul
-            className={styles.list}
-            aria-label="Search results"
-            aria-busy={search.phase === 'loading'}
-          >
-            {results.map((person) => (
-              <PersonRow
-                key={person.username}
-                id={rowId('search', person.username)}
-                person={person}
-              >
-                {searchActions(person)}
-              </PersonRow>
-            ))}
-          </ul>
-        )}
-      </section>
+      <PageColumns
+        side={
+          <>
+            {lists.status === 'loading' && <LoadingScreen label="Loading your friends…" />}
+            {lists.status === 'error' && <Alert>{lists.message}</Alert>}
+            {lists.status === 'ready' && (
+              <>
+                {/* --- Requests --- */}
+                <section aria-labelledby="requests-heading" className={styles.section}>
+                  <h2 id="requests-heading">Requests</h2>
+                  <h3 className={styles.subheading}>
+                    Waiting for you ({lists.requests.incoming.length})
+                  </h3>
+                  {lists.requests.incoming.length === 0 ? (
+                    <p className={styles.empty}>No one is waiting for your answer.</p>
+                  ) : (
+                    <ul className={styles.list} aria-label="Requests waiting for you">
+                      {lists.requests.incoming.map(({ id, user }) => {
+                        const row = rowId('incoming', user.username)
+                        return (
+                          <PersonRow key={id} id={row} person={user}>
+                            <Button
+                              onClick={() => void accept(id, user, row)}
+                              loading={busy === user.username}
+                            >
+                              Accept
+                              <Who person={user} />
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              onClick={() => void decline(id, user, row)}
+                              disabled={busy === user.username}
+                            >
+                              Decline
+                              <Who person={user} />
+                            </Button>
+                          </PersonRow>
+                        )
+                      })}
+                    </ul>
+                  )}
 
-      <InviteLinkBox />
+                  <h3 className={styles.subheading}>
+                    Sent by you ({lists.requests.outgoing.length})
+                  </h3>
+                  {lists.requests.outgoing.length === 0 ? (
+                    <p className={styles.empty}>You have no requests waiting.</p>
+                  ) : (
+                    <ul className={styles.list} aria-label="Requests sent by you">
+                      {lists.requests.outgoing.map(({ id, user }) => {
+                        const row = rowId('outgoing', user.username)
+                        return (
+                          <PersonRow key={id} id={row} person={user}>
+                            <Button
+                              variant="secondary"
+                              onClick={() => void cancel(id, user, row)}
+                              loading={busy === user.username}
+                            >
+                              Cancel request
+                              <Who person={user} />
+                            </Button>
+                          </PersonRow>
+                        )
+                      })}
+                    </ul>
+                  )}
+                </section>
 
-      {lists.status === 'loading' && <LoadingScreen label="Loading your friends…" />}
-      {lists.status === 'error' && <Alert>{lists.message}</Alert>}
-      {lists.status === 'ready' && (
-        <>
-          {/* --- Requests --- */}
-          <section aria-labelledby="requests-heading" className={styles.section}>
-            <h2 id="requests-heading">Requests</h2>
-            <h3 className={styles.subheading}>
-              Waiting for you ({lists.requests.incoming.length})
-            </h3>
-            {lists.requests.incoming.length === 0 ? (
-              <p className={styles.empty}>No one is waiting for your answer.</p>
-            ) : (
-              <ul className={styles.list} aria-label="Requests waiting for you">
-                {lists.requests.incoming.map(({ id, user }) => {
-                  const row = rowId('incoming', user.username)
-                  return (
-                    <PersonRow key={id} id={row} person={user}>
-                      <Button
-                        onClick={() => void accept(id, user, row)}
-                        loading={busy === user.username}
-                      >
-                        Accept
-                        <Who person={user} />
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        onClick={() => void decline(id, user, row)}
-                        disabled={busy === user.username}
-                      >
-                        Decline
-                        <Who person={user} />
-                      </Button>
-                    </PersonRow>
-                  )
-                })}
-              </ul>
+                {/* --- Friends --- */}
+                <section aria-labelledby="friends-heading" className={styles.section}>
+                  <h2 id="friends-heading" tabIndex={-1} className={styles.focusTarget}>
+                    Your friends ({lists.friends.length})
+                  </h2>
+                  {lists.friends.length === 0 ? (
+                    <div className={styles.emptyBox}>
+                      <p className={styles.emptyTitle}>No friends yet</p>
+                      <p>
+                        Search above for people you know and send them a friend request, or invite
+                        friends who aren't on {APP_NAME} yet with your link.
+                      </p>
+                    </div>
+                  ) : (
+                    <ul className={styles.list} aria-label="Your friends">
+                      {lists.friends.map((friendship) => (
+                        <PersonRow
+                          key={friendship.id}
+                          id={rowId('friend', friendship.user.username)}
+                          person={friendship.user}
+                        >
+                          <Button
+                            variant="secondary"
+                            onClick={() => setToUnfriend(friendship)}
+                            disabled={busy === friendship.user.username}
+                          >
+                            Unfriend
+                            <Who person={friendship.user} />
+                          </Button>
+                        </PersonRow>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </>
             )}
+          </>
+        }
+      >
+        {/* --- Find people --- */}
+        <section aria-labelledby={`${searchId}-heading`} className={styles.section}>
+          <h2 id={`${searchId}-heading`}>Find people</h2>
+          <TextField
+            id={searchId}
+            type="search"
+            label="Search by name or username"
+            autoComplete="off"
+            spellCheck={false}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            trailing={<Search className={styles.searchIcon} size={18} aria-hidden="true" />}
+          />
+          <p role="status" className={styles.status}>
+            {searchStatus}
+          </p>
+          {search.phase === 'error' && <Alert>{search.message}</Alert>}
+          {results && results.length > 0 && (
+            <ul
+              className={styles.list}
+              aria-label="Search results"
+              aria-busy={search.phase === 'loading'}
+            >
+              {results.map((person) => (
+                <PersonRow
+                  key={person.username}
+                  id={rowId('search', person.username)}
+                  person={person}
+                >
+                  {searchActions(person)}
+                </PersonRow>
+              ))}
+            </ul>
+          )}
+        </section>
 
-            <h3 className={styles.subheading}>Sent by you ({lists.requests.outgoing.length})</h3>
-            {lists.requests.outgoing.length === 0 ? (
-              <p className={styles.empty}>You have no requests waiting.</p>
-            ) : (
-              <ul className={styles.list} aria-label="Requests sent by you">
-                {lists.requests.outgoing.map(({ id, user }) => {
-                  const row = rowId('outgoing', user.username)
-                  return (
-                    <PersonRow key={id} id={row} person={user}>
-                      <Button
-                        variant="secondary"
-                        onClick={() => void cancel(id, user, row)}
-                        loading={busy === user.username}
-                      >
-                        Cancel request
-                        <Who person={user} />
-                      </Button>
-                    </PersonRow>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
-
-          {/* --- Friends --- */}
-          <section aria-labelledby="friends-heading" className={styles.section}>
-            <h2 id="friends-heading" tabIndex={-1} className={styles.focusTarget}>
-              Your friends ({lists.friends.length})
-            </h2>
-            {lists.friends.length === 0 ? (
-              <div className={styles.emptyBox}>
-                <p className={styles.emptyTitle}>No friends yet</p>
-                <p>
-                  Search above for people you know and send them a friend request, or invite friends
-                  who aren't on {APP_NAME} yet with your link.
-                </p>
-              </div>
-            ) : (
-              <ul className={styles.list} aria-label="Your friends">
-                {lists.friends.map((friendship) => (
-                  <PersonRow
-                    key={friendship.id}
-                    id={rowId('friend', friendship.user.username)}
-                    person={friendship.user}
-                  >
-                    <Button
-                      variant="secondary"
-                      onClick={() => setToUnfriend(friendship)}
-                      disabled={busy === friendship.user.username}
-                    >
-                      Unfriend
-                      <Who person={friendship.user} />
-                    </Button>
-                  </PersonRow>
-                ))}
-              </ul>
-            )}
-          </section>
-        </>
-      )}
+        <InviteLinkBox />
+      </PageColumns>
 
       <ConfirmDialog
         open={toUnfriend !== null}

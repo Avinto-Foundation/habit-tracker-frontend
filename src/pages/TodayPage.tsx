@@ -7,7 +7,9 @@ import type { Today, TodayHabit } from '../api/types'
 import Alert from '../components/Alert'
 import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
+import PageColumns from '../components/PageColumns'
 import MyChallenges from '../features/challenges/MyChallenges'
+import KeepGoingCard from '../features/friends/KeepGoingCard'
 import ReceivedNudges from '../features/nudges/ReceivedNudges'
 import LevelChip from '../features/badges/LevelChip'
 import { formatDay, greeting } from '../features/today/greeting'
@@ -29,8 +31,9 @@ type LoadState =
  * the habit goes back and an error is shown. After saving, today's data is
  * reloaded quietly so streaks and weekly progress are exactly the server's.
  *
- * Nudges from friends and squad mates are shown above the habits (if any), and my
- * challenges that are on now or coming up below them.
+ * Nudges from friends and squad mates (if any) and my challenges that are on now
+ * or coming up are in a side panel: on the right on wide screens, below the
+ * habits on phones.
  *
  * Accessibility: progress and the celebration are in a status region, so screen
  * readers announce "4 of 5 done" after each tap; the bar is a labelled progressbar.
@@ -170,7 +173,7 @@ export default function TodayPage() {
   const hello = `${greeting(new Date(), user?.timezone ?? 'UTC')}, ${firstName}`
 
   return (
-    <section className={styles.page}>
+    <section>
       <title>{`Today | ${APP_NAME}`}</title>
       <div className={styles.header}>
         <div>
@@ -183,21 +186,27 @@ export default function TodayPage() {
         </LinkButton>
       </div>
 
-      <ReceivedNudges />
-
-      {state.status === 'loading' && <LoadingScreen label="Loading today's habits…" />}
-      {state.status === 'error' && <Alert>{state.message}</Alert>}
-      {state.status === 'ready' && (
-        <TodayContent
-          today={state.today}
-          saving={saving}
-          error={actionError}
-          onToggle={(entry) => void toggle(entry)}
-          onCount={(entry, change) => void count(entry, change)}
-        />
-      )}
-
-      <MyChallenges version={checkins} />
+      <PageColumns
+        side={
+          <aside aria-label="Nudges and challenges">
+            <ReceivedNudges />
+            <MyChallenges version={checkins} />
+            <KeepGoingCard />
+          </aside>
+        }
+      >
+        {state.status === 'loading' && <LoadingScreen label="Loading today's habits…" />}
+        {state.status === 'error' && <Alert>{state.message}</Alert>}
+        {state.status === 'ready' && (
+          <TodayContent
+            today={state.today}
+            saving={saving}
+            error={actionError}
+            onToggle={(entry) => void toggle(entry)}
+            onCount={(entry, change) => void count(entry, change)}
+          />
+        )}
+      </PageColumns>
     </section>
   )
 }

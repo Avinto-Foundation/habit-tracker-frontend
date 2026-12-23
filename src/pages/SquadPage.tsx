@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios'
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { ArrowLeft, LogOut, Pencil, Trash2, UserPlus } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { parseApiError } from '../api/errors'
@@ -18,6 +18,7 @@ import Avatar from '../components/Avatar'
 import Button from '../components/Button'
 import ConfirmDialog from '../components/ConfirmDialog'
 import LinkButton from '../components/LinkButton'
+import PageColumns from '../components/PageColumns'
 import LoadingScreen from '../components/LoadingScreen'
 import NudgeButton from '../features/nudges/NudgeButton'
 import SharedHabitRow from '../features/people/SharedHabitRow'
@@ -73,6 +74,7 @@ export default function SquadPage() {
   const [notice, setNotice] = useState<string | null>(pageNotice(location.state))
   const [error, setError] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<Confirm>(null)
+  const [inviteOpen, setInviteOpen] = useState(false) // the owner's invite form
 
   const state = loaded?.id === squadId ? loaded : null
 
@@ -242,8 +244,105 @@ export default function SquadPage() {
       ? busy === `remove-${confirm.member.user.username}`
       : busy !== null && busy === confirm?.kind
 
+  /** "Invite friends" (the owner) or "Invited (2)" (members). */
+  const invitesSection = (
+    <section aria-labelledby="invites-heading" className={styles.section}>
+      <h2 id="invites-heading" tabIndex={-1} className={styles.focusTarget}>
+        {isOwner ? 'Invite friends' : `Invited (${squad.invites.length})`}
+      </h2>
+
+      {isOwner && (
+        <>
+          {full ? (
+            <p className={styles.hint}>
+              This squad is full: {squad.max_members} people, counting invites waiting for an
+              answer.
+            </p>
+          ) : friends === null ? (
+            <p className={styles.hint}>Loading your friends…</p>
+          ) : friends.length === 0 ? (
+            <p className={styles.hint}>
+              You can only invite friends, and you don't have any yet.{' '}
+              <Link to="/friends">Find people on the Friends page</Link>.
+            </p>
+          ) : candidates.length === 0 ? (
+            <p className={styles.hint}>All your friends are already in this squad or invited.</p>
+          ) : (
+            <>
+              <p className={styles.hint}>
+                {squad.max_members - placesUsed} of {squad.max_members} places left. They join when
+                they accept.
+              </p>
+              <form
+                className={styles.inviteForm}
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  invite()
+                }}
+              >
+                <div>
+                  <label htmlFor={selectId}>Friend</label>
+                  <select
+                    id={selectId}
+                    className={styles.select}
+                    value={chosen}
+                    onChange={(event) => setChosen(event.target.value)}
+                  >
+                    <option value="">Choose a friend…</option>
+                    {candidates.map((person) => (
+                      <option key={person.username} value={person.username}>
+                        {person.full_name} (@{person.username})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <Button
+                  type="submit"
+                  loading={busy === 'invite'}
+                  loadingText="Inviting…"
+                  disabled={!chosen}
+                >
+                  Invite
+                </Button>
+              </form>
+            </>
+          )}
+          {squad.invites.length > 0 && (
+            <h3 className={styles.memberName}>Waiting for an answer ({squad.invites.length})</h3>
+          )}
+        </>
+      )}
+
+      {squad.invites.length > 0 && (
+        <ul className={styles.list} aria-label="Invites waiting for an answer">
+          {squad.invites.map((pending) => (
+            <li key={pending.id} className={styles.card}>
+              <Avatar user={pending.user} size={36} />
+              <div className={styles.details}>
+                <span className={styles.name}>{pending.user.full_name}</span>
+                <span className={styles.meta}>
+                  @{pending.user.username} · invited by {pending.invited_by.full_name}
+                </span>
+              </div>
+              {isOwner && (
+                <Button
+                  variant="secondary"
+                  onClick={() => cancelInvite(pending)}
+                  loading={busy === `invite-${pending.id}`}
+                >
+                  Cancel invite
+                  <span className="sr-only"> ({pending.user.full_name})</span>
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+
   return (
-    <section className={styles.page}>
+    <section>
       <title>{`${squad.name} | ${APP_NAME}`}</title>
       <Link to="/squads" className={styles.back}>
         <ArrowLeft size={14} aria-hidden="true" /> Back to your squads
@@ -264,207 +363,124 @@ export default function SquadPage() {
             {isOwner ? 'you' : squad.owner.full_name}
           </p>
         </div>
-        {isOwner && (
-          <LinkButton to={`/squads/${squad.id}/edit`} variant="secondary">
-            <Pencil size={16} aria-hidden="true" /> Edit squad
-          </LinkButton>
-        )}
-      </div>
-
-      {/* --- Members --- */}
-      <section aria-labelledby="members-heading" className={styles.section}>
-        <h2 id="members-heading" tabIndex={-1} className={styles.focusTarget}>
-          Members ({squad.members.length})
-        </h2>
-        <ul className={styles.list}>
-          {squad.members.map((member) => {
-            const isMe = member.user.username === me?.username
-            return (
-              <li
-                key={member.user.username}
-                id={memberRow(member.user.username)}
-                tabIndex={-1}
-                className={styles.member}
-              >
-                <div className={styles.memberHead}>
-                  <Avatar user={member.user} size={44} />
-                  <div className={styles.details}>
-                    <h3 className={styles.memberName}>
-                      <Link to={`/people/${member.user.username}`}>{member.user.full_name}</Link>
-                      {isMe && <span className={styles.meta}> (you)</span>}
-                      {member.role === 'owner' && <span className={styles.badge}>Owner</span>}
-                    </h3>
-                    <span className={styles.meta}>@{member.user.username}</span>
-                  </div>
-                  {isOwner && !isMe && (
-                    <Button
-                      variant="secondary"
-                      onClick={() => setConfirm({ kind: 'remove', member })}
-                      disabled={busy !== null}
-                    >
-                      Remove<span className="sr-only"> ({member.user.full_name})</span>
-                    </Button>
-                  )}
-                </div>
-                {!isMe && (
-                  <NudgeButton
-                    person={member.user}
-                    canNudge={member.can_nudge}
-                    nudgedToday={member.nudged_today}
-                  />
-                )}
-                {member.habits.length === 0 ? (
-                  <p className={styles.noHabits}>
-                    {isMe
-                      ? "You aren't sharing any habits."
-                      : `${firstName(member.user)} isn't sharing any habits yet.`}
-                  </p>
-                ) : (
-                  <ul
-                    className={styles.habits}
-                    aria-label={`${isMe ? 'Your' : `${member.user.full_name}'s`} habits`}
-                  >
-                    {member.habits.map((entry) => (
-                      <SharedHabitRow key={entry.habit.id} entry={entry} level={4} />
-                    ))}
-                  </ul>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      {/* --- Invites --- */}
-      {(squad.invites.length > 0 || isOwner) && (
-        <section aria-labelledby="invites-heading" className={styles.section}>
-          <h2 id="invites-heading" tabIndex={-1} className={styles.focusTarget}>
-            {isOwner ? 'Invite friends' : `Invited (${squad.invites.length})`}
-          </h2>
-
+        <div className={styles.topActions}>
           {isOwner && (
             <>
-              {full ? (
-                <p className={styles.hint}>
-                  This squad is full: {squad.max_members} people, counting invites waiting for an
-                  answer.
-                </p>
-              ) : friends === null ? (
-                <p className={styles.hint}>Loading your friends…</p>
-              ) : friends.length === 0 ? (
-                <p className={styles.hint}>
-                  You can only invite friends, and you don't have any yet.{' '}
-                  <Link to="/friends">Find people on the Friends page</Link>.
-                </p>
-              ) : candidates.length === 0 ? (
-                <p className={styles.hint}>
-                  All your friends are already in this squad or invited.
-                </p>
-              ) : (
-                <>
-                  <p className={styles.hint}>
-                    {squad.max_members - placesUsed} of {squad.max_members} places left. They join
-                    when they accept.
-                  </p>
-                  <form
-                    className={styles.inviteForm}
-                    onSubmit={(event) => {
-                      event.preventDefault()
-                      invite()
-                    }}
-                  >
-                    <div>
-                      <label htmlFor={selectId}>Friend</label>
-                      <select
-                        id={selectId}
-                        className={styles.select}
-                        value={chosen}
-                        onChange={(event) => setChosen(event.target.value)}
-                      >
-                        <option value="">Choose a friend…</option>
-                        {candidates.map((person) => (
-                          <option key={person.username} value={person.username}>
-                            {person.full_name} (@{person.username})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <Button
-                      type="submit"
-                      loading={busy === 'invite'}
-                      loadingText="Inviting…"
-                      disabled={!chosen}
-                    >
-                      Invite
-                    </Button>
-                  </form>
-                </>
-              )}
-              {squad.invites.length > 0 && (
-                <h3 className={styles.memberName}>
-                  Waiting for an answer ({squad.invites.length})
-                </h3>
-              )}
+              <LinkButton to={`/squads/${squad.id}/edit`} variant="secondary">
+                <Pencil size={16} aria-hidden="true" /> Edit squad
+              </LinkButton>
+              <Button
+                variant="secondary"
+                aria-expanded={inviteOpen}
+                onClick={() => setInviteOpen((open) => !open)}
+              >
+                <UserPlus size={16} aria-hidden="true" /> Invite friends
+              </Button>
             </>
           )}
-
-          {squad.invites.length > 0 && (
-            <ul className={styles.list} aria-label="Invites waiting for an answer">
-              {squad.invites.map((pending) => (
-                <li key={pending.id} className={styles.card}>
-                  <Avatar user={pending.user} size={36} />
-                  <div className={styles.details}>
-                    <span className={styles.name}>{pending.user.full_name}</span>
-                    <span className={styles.meta}>
-                      @{pending.user.username} · invited by {pending.invited_by.full_name}
-                    </span>
-                  </div>
-                  {isOwner && (
-                    <Button
-                      variant="secondary"
-                      onClick={() => cancelInvite(pending)}
-                      loading={busy === `invite-${pending.id}`}
-                    >
-                      Cancel invite<span className="sr-only"> ({pending.user.full_name})</span>
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      <SquadChallenges key={squad.id} squadId={squad.id} />
-
-      {/* --- Squad activity --- */}
-      <section aria-labelledby="activity-heading" className={styles.section}>
-        <h2 id="activity-heading">Squad activity</h2>
-        <FeedList
-          key={squad.id}
-          squadId={squad.id}
-          step={5}
-          idPrefix="squad-feed"
-          acceptLive={(item) => squad.members.some((m) => m.user.username === item.user.username)}
-          label={`Check-ins in ${squad.name}`}
-          empty={<p>No check-ins in this squad yet.</p>}
-        />
-      </section>
-
-      {/* --- Leave / delete --- */}
-      <section aria-labelledby="leave-heading" className={`${styles.section} ${styles.danger}`}>
-        <h2 id="leave-heading">Leave or delete</h2>
-        <div className={styles.actions}>
           <Button variant="secondary" onClick={() => setConfirm({ kind: 'leave' })}>
-            Leave squad
+            <LogOut size={16} aria-hidden="true" /> Leave squad
           </Button>
           {isOwner && (
             <Button variant="danger" onClick={() => setConfirm({ kind: 'delete' })}>
-              Delete squad
+              <Trash2 size={16} aria-hidden="true" /> Delete squad
             </Button>
           )}
         </div>
-      </section>
+      </div>
+
+      {isOwner && inviteOpen && <div className={styles.invitePanel}>{invitesSection}</div>}
+
+      <PageColumns
+        side={
+          <>
+            <SquadChallenges key={squad.id} squadId={squad.id} />
+
+            {/* --- Squad activity --- */}
+            <section aria-labelledby="activity-heading" className={styles.section}>
+              <h2 id="activity-heading">Squad activity</h2>
+              <FeedList
+                key={squad.id}
+                squadId={squad.id}
+                step={5}
+                idPrefix="squad-feed"
+                acceptLive={(item) =>
+                  squad.members.some((m) => m.user.username === item.user.username)
+                }
+                label={`Check-ins in ${squad.name}`}
+                empty={<p>No check-ins in this squad yet.</p>}
+              />
+            </section>
+          </>
+        }
+      >
+        {/* --- Members --- */}
+        <section aria-labelledby="members-heading" className={styles.section}>
+          <h2 id="members-heading" tabIndex={-1} className={styles.focusTarget}>
+            Members ({squad.members.length})
+          </h2>
+          <ul className={styles.list}>
+            {squad.members.map((member) => {
+              const isMe = member.user.username === me?.username
+              return (
+                <li
+                  key={member.user.username}
+                  id={memberRow(member.user.username)}
+                  tabIndex={-1}
+                  className={styles.member}
+                >
+                  <div className={styles.memberHead}>
+                    <Avatar user={member.user} size={44} />
+                    <div className={styles.details}>
+                      <h3 className={styles.memberName}>
+                        <Link to={`/people/${member.user.username}`}>{member.user.full_name}</Link>
+                        {isMe && <span className={styles.meta}> (you)</span>}
+                        {member.role === 'owner' && <span className={styles.badge}>Owner</span>}
+                      </h3>
+                      <span className={styles.meta}>@{member.user.username}</span>
+                    </div>
+                    {isOwner && !isMe && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => setConfirm({ kind: 'remove', member })}
+                        disabled={busy !== null}
+                      >
+                        Remove<span className="sr-only"> ({member.user.full_name})</span>
+                      </Button>
+                    )}
+                  </div>
+                  {!isMe && (
+                    <NudgeButton
+                      person={member.user}
+                      canNudge={member.can_nudge}
+                      nudgedToday={member.nudged_today}
+                    />
+                  )}
+                  {member.habits.length === 0 ? (
+                    <p className={styles.noHabits}>
+                      {isMe
+                        ? "You aren't sharing any habits."
+                        : `${firstName(member.user)} isn't sharing any habits yet.`}
+                    </p>
+                  ) : (
+                    <ul
+                      className={styles.habits}
+                      aria-label={`${isMe ? 'Your' : `${member.user.full_name}'s`} habits`}
+                    >
+                      {member.habits.map((entry) => (
+                        <SharedHabitRow key={entry.habit.id} entry={entry} level={4} />
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        {/* Members see who's invited; the owner sees it under "Invite friends". */}
+        {!isOwner && squad.invites.length > 0 && invitesSection}
+      </PageColumns>
 
       <ConfirmDialog
         open={confirm !== null}
