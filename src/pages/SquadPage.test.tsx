@@ -36,6 +36,13 @@ async function openSquad(squad: SquadDetail | (() => SquadDetail) = makeSquad())
   return view
 }
 
+/** The owner opens the invite form from "Invite friends" in the top card. */
+async function openInvites() {
+  const button = screen.getByRole('button', { name: 'Invite friends' })
+  await userEvent.click(button)
+  expect(button).toHaveAttribute('aria-expanded', 'true')
+}
+
 function members() {
   return within(screen.getByRole('region', { name: /^Members/ }))
 }
@@ -97,6 +104,7 @@ describe('SquadPage', () => {
     expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Delete squad' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Invite friends' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Invite friends' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Leave squad' })).toBeInTheDocument()
   })
 
@@ -111,9 +119,25 @@ describe('SquadPage', () => {
 
   // --- Inviting (owner) -----------------------------------------------------------
 
+  it('opens and closes the invite form from the top card', async () => {
+    fakeFriends(MAYA)
+    await openSquad()
+    const button = screen.getByRole('button', { name: 'Invite friends' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('heading', { name: 'Invite friends' })).not.toBeInTheDocument()
+
+    await openInvites()
+    expect(await screen.findByRole('combobox', { name: 'Friend' })).toBeInTheDocument()
+
+    await userEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('combobox', { name: 'Friend' })).not.toBeInTheDocument()
+  })
+
   it('offers only friends who are not in the squad or invited', async () => {
     fakeFriends(AARAV, MAYA, NIRA)
     await openSquad(makeSquad({ invites: [makePendingInvite(3, NIRA)] }))
+    await openInvites()
 
     const picker = await screen.findByRole('combobox', { name: 'Friend' })
     const options = within(picker)
@@ -137,6 +161,7 @@ describe('SquadPage', () => {
       }),
     )
     await openSquad(() => squad)
+    await openInvites()
 
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Friend' }), 'maya')
     await userEvent.click(screen.getByRole('button', { name: 'Invite' }))
@@ -155,6 +180,7 @@ describe('SquadPage', () => {
       ),
     )
     await openSquad()
+    await openInvites()
 
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Friend' }), 'maya')
     await userEvent.click(screen.getByRole('button', { name: 'Invite' }))
@@ -165,6 +191,7 @@ describe('SquadPage', () => {
   it('says when there is nobody to invite', async () => {
     fakeFriends()
     await openSquad()
+    await openInvites()
 
     expect(
       await screen.findByText(/You can only invite friends, and you don't have any yet/),
@@ -175,6 +202,7 @@ describe('SquadPage', () => {
   it('says when all friends are in or invited', async () => {
     fakeFriends(AARAV)
     await openSquad()
+    await openInvites()
 
     expect(
       await screen.findByText('All your friends are already in this squad or invited.'),
@@ -195,6 +223,7 @@ describe('SquadPage', () => {
         invites: [makePendingInvite(3, AARAV)],
       }),
     )
+    await openInvites()
 
     expect(screen.getByText(/This squad is full: 10 people/)).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Friend' })).not.toBeInTheDocument()
@@ -212,6 +241,7 @@ describe('SquadPage', () => {
       }),
     )
     await openSquad(() => squad)
+    await openInvites()
 
     await userEvent.click(screen.getByRole('button', { name: 'Cancel invite (Maya Gurung)' }))
 
@@ -336,6 +366,7 @@ describe('SquadPage', () => {
   it('has no accessibility problems', async () => {
     fakeFriends(AARAV, MAYA)
     const { container } = await openSquad(makeSquad({ invites: [makePendingInvite(3, NIRA)] }))
+    await openInvites()
     await screen.findByRole('combobox', { name: 'Friend' })
 
     await expectNoAxeViolations(container)

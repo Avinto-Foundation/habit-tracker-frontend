@@ -18,6 +18,12 @@ async function openFeed() {
   return view
 }
 
+/** The feed's items (the page has other lists too, e.g. in the side panel). */
+async function findFeedItems() {
+  const list = await screen.findByRole('list', { name: LIST })
+  return within(list).findAllByRole('listitem')
+}
+
 function items() {
   return within(screen.getByRole('list', { name: LIST })).getAllByRole('listitem')
 }
@@ -36,7 +42,7 @@ describe('FeedPage', () => {
     fakeFeed([makeFeedItem(1)])
     await openFeed()
 
-    const [item] = await screen.findAllByRole('listitem')
+    const [item] = await findFeedItems()
     expect(item).toHaveTextContent('Aarav Shrestha checked in 🏃 Run · 5 min ago')
     expect(item).toHaveTextContent('🔥 12-day streak')
     expect(within(item).getByRole('link', { name: 'Aarav Shrestha' })).toHaveAttribute(
@@ -50,7 +56,7 @@ describe('FeedPage', () => {
     fakeFeed([makeFeedItem(1, { streak: 7, milestone: 7 })])
     await openFeed()
 
-    const [item] = await screen.findAllByRole('listitem')
+    const [item] = await findFeedItems()
     expect(item).toHaveTextContent('🎉 7-day streak!')
     // The milestone replaces the usual "🔥 7-day streak" line.
     expect(item).not.toHaveTextContent('🔥 7-day streak')
@@ -67,7 +73,7 @@ describe('FeedPage', () => {
     fakeFeed([makeFeedItem(1, { streak: 1 })])
     await openFeed()
 
-    const [item] = await screen.findAllByRole('listitem')
+    const [item] = await findFeedItems()
     expect(item).not.toHaveTextContent('streak')
   })
 
@@ -82,7 +88,7 @@ describe('FeedPage', () => {
     fakeFeed([makeFeedItem(1, { user: makeCard(testUser.username, testUser.full_name) })])
     await openFeed()
 
-    const [item] = await screen.findAllByRole('listitem')
+    const [item] = await findFeedItems()
     expect(item).toHaveTextContent('You checked in 🏃 Run')
     expect(within(item).queryByRole('link')).not.toBeInTheDocument()
   })
@@ -157,7 +163,7 @@ describe('FeedPage', () => {
   it('has no accessibility problems', async () => {
     fakeFeed([makeFeedItem(2, { milestone: 7, streak: 7 }), makeFeedItem(1)])
     const { container } = await openFeed()
-    await screen.findAllByRole('listitem')
+    await findFeedItems()
 
     await expectNoAxeViolations(container)
   })

@@ -12,11 +12,19 @@ import { apiUrl, server } from '../test/server'
 import { ME } from '../test/squads'
 import { startLoggedIn } from '../test/session'
 
+/** The feed's items (the page has other lists too, e.g. in the side panel). */
+async function findFeedItems() {
+  const list = await screen.findByRole('list', {
+    name: 'Activity from you, your friends and squads',
+  })
+  return within(list).findAllByRole('listitem')
+}
+
 async function openFeed() {
   startLoggedIn()
   const view = renderApp('/feed')
   await screen.findByRole('heading', { level: 1, name: 'Feed' })
-  const [item] = await screen.findAllByRole('listitem')
+  const [item] = await findFeedItems()
   return { view, item }
 }
 

@@ -40,6 +40,12 @@
   list-style: none;
 }
 
+/* Cards side by side as the screen gets wider (one column on phones). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
 .card {
   display: flex;
   flex-wrap: wrap;
@@ -245,7 +251,23 @@
   color: var(--color-text-muted);
 }
 
-.danger {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
+/* Edit / Invite friends / Leave / Delete, at the right of the top card. */
+.topActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The owner's invite form, opened from "Invite friends" in the top card. */
+.invitePanel {
+  margin-bottom: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.invitePanel .section {
+  margin-bottom: 0;
 }

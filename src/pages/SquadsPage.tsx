@@ -104,7 +104,7 @@ export default function SquadsPage() {
   }
 
   return (
-    <section className={styles.page}>
+    <section>
       <title>{`Your squads | ${APP_NAME}`}</title>
       <div className={styles.header}>
         <h1>Your squads</h1>
@@ -123,7 +123,7 @@ export default function SquadsPage() {
           {lists.invites.length > 0 && (
             <section aria-labelledby="invites-heading" className={styles.section}>
               <h2 id="invites-heading">Invites for you ({lists.invites.length})</h2>
-              <ul className={styles.list}>
+              <ul className={`${styles.list} ${styles.grid}`}>
                 {lists.invites.map((invite) => (
                   <li key={invite.id} className={styles.card}>
                     <span className={styles.icon} aria-hidden="true">
@@ -174,7 +174,7 @@ export default function SquadsPage() {
                 </p>
               </div>
             ) : (
-              <ul className={styles.list}>
+              <ul className={`${styles.list} ${styles.grid}`}>
                 {lists.squads.map((squad) => (
                   <li key={squad.id} className={styles.card}>
                     <span className={styles.icon} aria-hidden="true">

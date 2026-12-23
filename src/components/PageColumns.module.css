@@ -1,0 +1,24 @@
+/* Phones and tablets: one column. */
+.columns {
+  display: grid;
+  gap: var(--space-8);
+}
+
+/* Let long words and wide lists shrink inside a grid column instead of overflowing. */
+.main,
+.side {
+  min-width: 0;
+}
+
+/* Laptops and wider: main content + a 340px side panel. */
+@media (min-width: 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+    gap: var(--space-8);
+  }
+
+  .sideFirst {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}

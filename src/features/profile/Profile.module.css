@@ -1,5 +1,35 @@
-.page {
-  max-width: 640px;
+/* The menu under the profile card (only on wide screens; phones just scroll). */
+.menu {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .menu {
+    display: block;
+  }
+}
+
+.menu ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px; /* easy to tap */
+  padding: 0 var(--space-3);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.menu a:hover {
+  text-decoration: underline;
+  background: var(--color-surface);
 }
 
 /* The top card: photo on the left, name and details on the right. */
@@ -101,8 +131,11 @@
   gap: var(--space-2);
 }
 
+/* A comfortable line length for forms, even in the wide right-hand column. */
 .section {
+  max-width: 640px;
   margin-bottom: var(--space-8);
+  scroll-margin-top: var(--space-6); /* menu links don't stop right at the edge */
 }
 
 .section h2 {
