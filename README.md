@@ -85,6 +85,23 @@ Create a `.env` file in the project root. Never commit `.env`; only commit `.env
 
 > Variables must start with `VITE_` to be available in the browser. Don't put secrets here: everything in a Vite env file is visible to users.
 
+## Deploying (Netlify, free)
+
+The live app is on **Netlify**; the backend is on Render (see the backend README → Deploying). `netlify.toml` has the build settings, so every merge to `main` is built and put live automatically.
+
+1. Netlify → **Add new site** → **Import an existing project** → GitHub → this repository. The build command (`npm run build`) and folder (`dist`) come from `netlify.toml`.
+2. **Site configuration → Environment variables**, then deploy again:
+
+   | Variable                | Value                                                                     |
+   | ----------------------- | ------------------------------------------------------------------------- |
+   | `VITE_API_BASE_URL`     | The backend's API address, e.g. `https://habitsquad-api.onrender.com/api` |
+   | `VITE_GOOGLE_CLIENT_ID` | The same Client ID as the backend's `GOOGLE_CLIENT_ID`                    |
+
+3. **Domain management** → add your own domain or subdomain if you have one.
+4. On the backend, set `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` to this site's address.
+
+Every address (e.g. `/habits/5` opened directly or refreshed) is answered with `index.html`, so React Router can show the page. Live updates use the same backend address (`https` → `wss`).
+
 ## Scripts
 
 | Command                | What it does                                     |
