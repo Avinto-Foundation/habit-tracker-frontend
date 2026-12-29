@@ -4,6 +4,8 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type { MySquadInvite } from '../api/types'
 import { expectNoAxeViolations } from '../test/axe'
+import { pushLive, waitForLive, watchLive } from '../test/live'
+import { fakeNotifications, makeNotification } from '../test/notifications'
 import { renderApp } from '../test/renderApp'
 import { apiUrl, server } from '../test/server'
 import { startLoggedIn } from '../test/session'
@@ -147,5 +149,43 @@ describe('SquadsPage', () => {
     const { container } = await openSquads()
 
     await expectNoAxeViolations(container)
+  })
+})
+
+describe('SquadsPage, staying up to date', () => {
+  it('shows an invite that arrives while the page is open, and drops a withdrawn one', async () => {
+    let invites: MySquadInvite[] = []
+    fakeSquadLists([], () => invites)
+    const live = watchLive()
+    await openSquads()
+    await waitForLive(live)
+    expect(screen.queryByRole('heading', { name: /^Invites for you/ })).not.toBeInTheDocument()
+
+    invites = [makeMyInvite(1)]
+    await pushLive({
+      type: 'notification.created',
+      data: makeNotification(2, { type: 'squad_invite' }),
+    })
+    expect(await screen.findByRole('heading', { name: 'Invites for you (1)' })).toBeInTheDocument()
+
+    invites = []
+    await pushLive({ type: 'notification.deleted', data: { id: 2, read: false } })
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: /^Invites for you/ })).not.toBeInTheDocument(),
+    )
+  })
+
+  it('loads again when its notification is opened while already on the page', async () => {
+    let invites: MySquadInvite[] = []
+    fakeSquadLists([], () => invites)
+    fakeNotifications([makeNotification(2, { type: 'squad_invite' })])
+    const user = userEvent.setup()
+    await openSquads()
+
+    invites = [makeMyInvite(1)]
+    await user.click(screen.getByRole('button', { name: /^Notifications/ }))
+    await user.click(await screen.findByRole('link', { name: /invited you/ }))
+
+    expect(await screen.findByRole('heading', { name: 'Invites for you (1)' })).toBeInTheDocument()
   })
 })
