@@ -16,6 +16,7 @@ import LinkButton from '../components/LinkButton'
 import LoadingScreen from '../components/LoadingScreen'
 import styles from '../features/squads/Squads.module.css'
 import { membersText } from '../features/squads/squadText'
+import { useLiveEvent } from '../hooks/useLiveEvent'
 import { pageNotice } from '../routes/redirect'
 import { APP_NAME } from '../utils/constants'
 
@@ -32,6 +33,9 @@ async function loadLists(): Promise<Lists> {
 /**
  * "Your squads" (`/squads`): invites waiting for my answer (Accept / Decline),
  * then every squad I'm in, and "New squad".
+ *
+ * The lists are loaded again when a squad invite arrives or is withdrawn (live),
+ * and when the page is opened again, e.g. from the bell while already on it.
  *
  * Accessibility: one `<h1>`; invites and squads are lists under their own `<h2>`;
  * Accept / Decline name the squad for screen readers; when an invite's buttons
@@ -55,7 +59,25 @@ export default function SquadsPage() {
     return () => {
       ignore = true
     }
-  }, [])
+    // A new `location.key` means the page was opened again (e.g. a notification
+    // for /squads clicked while already here): load the lists again.
+  }, [location.key])
+
+  /** Load the lists again quietly, keeping what's shown if that fails. */
+  async function reload() {
+    try {
+      setLists(await loadLists())
+    } catch {
+      // Keep what's shown; the next change or a reload will catch up.
+    }
+  }
+
+  // A squad invite arrived: show it without a reload.
+  useLiveEvent('notification.created', (notification) => {
+    if (notification.type === 'squad_invite') void reload()
+  })
+  // An invite was withdrawn (its notification disappears with it).
+  useLiveEvent('notification.deleted', () => void reload())
 
   async function accept(invite: MySquadInvite) {
     setBusy(invite.id)

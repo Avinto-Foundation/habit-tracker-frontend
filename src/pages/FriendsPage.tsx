@@ -1,6 +1,7 @@
 import { isAxiosError } from 'axios'
 import { Check, Search } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
+import { useLocation } from 'react-router'
 import { parseApiError } from '../api/errors'
 import {
   acceptFriendRequest,
@@ -21,6 +22,7 @@ import TextField from '../components/TextField'
 import styles from '../features/friends/Friends.module.css'
 import PersonRow from '../features/friends/PersonRow'
 import { useUserSearch } from '../features/friends/useUserSearch'
+import { useLiveEvent } from '../hooks/useLiveEvent'
 import InviteLinkBox from '../features/invites/InviteLinkBox'
 import { APP_NAME } from '../utils/constants'
 
@@ -51,6 +53,9 @@ async function loadLists(): Promise<Lists> {
  *
  * After every action the lists and the search results are loaded again, so the
  * page always shows what the server knows (e.g. "Add friend" becomes "Requested").
+ * They're also loaded again when a friend request arrives, is accepted or is
+ * withdrawn (live), and when the page is opened again, e.g. from the bell while
+ * already on it.
  *
  * Accessibility: the search box has a visible label; how many people were found
  * is announced (status region); every button names the person it's about, e.g.
@@ -58,6 +63,7 @@ async function loadLists(): Promise<Lists> {
  * results of actions are announced in an alert.
  */
 export default function FriendsPage() {
+  const location = useLocation()
   const searchId = useId()
   const [query, setQuery] = useState('')
   const [version, setVersion] = useState(0)
@@ -78,7 +84,9 @@ export default function FriendsPage() {
     return () => {
       ignore = true
     }
-  }, [])
+    // A new `location.key` means the page was opened again (e.g. a notification
+    // for /friends clicked while already here): load the lists again.
+  }, [location.key])
 
   /** Load the lists and the search again, keeping what's shown if that fails. */
   async function refresh() {
@@ -89,6 +97,15 @@ export default function FriendsPage() {
       // Keep the old lists; the next action or a reload will catch up.
     }
   }
+
+  // Someone sent me a request or accepted mine: show it without a reload.
+  useLiveEvent('notification.created', (notification) => {
+    if (notification.type === 'friend_request' || notification.type === 'friend_accepted') {
+      void refresh()
+    }
+  })
+  // A request was withdrawn (its notification disappears with it).
+  useLiveEvent('notification.deleted', () => void refresh())
 
   /** Run an action for `person`, then refresh and report how it went. */
   async function act(

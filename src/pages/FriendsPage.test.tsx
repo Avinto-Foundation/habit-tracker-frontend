@@ -14,6 +14,8 @@ import {
   MAYA,
   NIRA,
 } from '../test/friends'
+import { pushLive, waitForLive, watchLive } from '../test/live'
+import { fakeNotifications, makeNotification } from '../test/notifications'
 import { renderApp } from '../test/renderApp'
 import { apiUrl, server } from '../test/server'
 import { startLoggedIn } from '../test/session'
@@ -402,5 +404,84 @@ describe('FriendsPage', () => {
       'That request or friendship no longer exists.',
     )
     expect(await screen.findByText('No one is waiting for your answer.')).toBeInTheDocument()
+  })
+})
+
+describe('FriendsPage, staying up to date', () => {
+  it('shows a request that arrives while the page is open', async () => {
+    let requests: FriendRequests = { incoming: [], outgoing: [] }
+    fakeFriendLists(() => requests)
+    const live = watchLive()
+    await openFriends()
+    await waitForLive(live)
+    expect(screen.getByText('Waiting for you (0)')).toBeInTheDocument()
+
+    requests = { incoming: [makeFriendship(1, AARAV)], outgoing: [] }
+    await pushLive({ type: 'notification.created', data: makeNotification(1) })
+
+    expect(await screen.findByText('Waiting for you (1)')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Accept (Aarav Shrestha)' })).toBeInTheDocument()
+  })
+
+  it('moves a request to my friends when it is accepted, and drops a withdrawn one', async () => {
+    let requests: FriendRequests = {
+      incoming: [makeFriendship(2, MAYA)],
+      outgoing: [makeFriendship(1, AARAV, 'outgoing')],
+    }
+    let friends: Friendship[] = []
+    fakeFriendLists(
+      () => requests,
+      () => friends,
+    )
+    const live = watchLive()
+    await openFriends()
+    await waitForLive(live)
+
+    // Aarav accepted my request.
+    requests = { incoming: [makeFriendship(2, MAYA)], outgoing: [] }
+    friends = [makeFriendship(1, AARAV, 'outgoing', 'accepted')]
+    await pushLive({
+      type: 'notification.created',
+      data: makeNotification(5, { type: 'friend_accepted' }),
+    })
+    expect(await screen.findByRole('heading', { name: 'Your friends (1)' })).toBeInTheDocument()
+    expect(screen.getByText('Sent by you (0)')).toBeInTheDocument()
+
+    // Maya withdrew hers: its notification is deleted with it.
+    requests = { incoming: [], outgoing: [] }
+    await pushLive({ type: 'notification.deleted', data: { id: 6, read: false } })
+    expect(await screen.findByText('Waiting for you (0)')).toBeInTheDocument()
+  })
+
+  it('ignores notifications that have nothing to do with friends', async () => {
+    let loads = 0
+    fakeFriendLists(() => {
+      loads += 1
+      return { incoming: [], outgoing: [] }
+    })
+    const live = watchLive()
+    await openFriends()
+    await waitForLive(live)
+    const before = loads
+
+    await pushLive({ type: 'notification.created', data: makeNotification(1, { type: 'nudge' }) })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(loads).toBe(before)
+  })
+
+  it('loads again when its notification is opened while already on the page', async () => {
+    let requests: FriendRequests = { incoming: [], outgoing: [] }
+    fakeFriendLists(() => requests)
+    fakeNotifications([makeNotification(1)])
+    const user = userEvent.setup()
+    await openFriends()
+    expect(screen.getByText('Waiting for you (0)')).toBeInTheDocument()
+
+    requests = { incoming: [makeFriendship(1, AARAV)], outgoing: [] }
+    await user.click(screen.getByRole('button', { name: /^Notifications/ }))
+    await user.click(await screen.findByRole('link', { name: /Aarav Shrestha/ }))
+
+    expect(await screen.findByText('Waiting for you (1)')).toBeInTheDocument()
   })
 })
